@@ -158,7 +158,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <input id="sSec" type="number" inputmode="numeric" min="0" max="59" style="width:90px"> Sek</div>
       <label class="f" for="snd">Signalton</label>
       <div class="row" style="flex-wrap:nowrap"><select id="snd" class="sel"></select><button id="sndTest" style="flex:none">Anhören</button></div>
-      <div class="row" style="margin-top:8px"><label class="btnf">Eigene Musik hinzufügen<input type="file" id="sndFile" accept="audio/*" multiple hidden></label><span class="hint" id="sndName" style="margin:0"></span></div>
+      <div class="row" style="margin-top:8px"><label class="btnf">Eigene Musik hinzufügen<input type="file" id="sndFile" accept="audio/*,video/*" multiple hidden></label><span class="hint" id="sndName" style="margin:0"></span></div>
       <div class="pros" id="ownList" style="margin-top:8px"></div>
     </div>
     <div class="card"><label class="f" for="pName" style="margin-top:0">Als Profil speichern (optional)</label>
@@ -200,7 +200,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (7)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (8)</p>
     <div class="ann">
       <strong>Annahmen in dieser ersten Version</strong>, bitte prüfen:
       <ul style="margin:6px 0 0;padding-left:18px">
@@ -418,7 +418,7 @@ function renderSnd(){
   const opts=Object.entries(MEL).map(([k,m])=>[k,m.name]);OWN.forEach(o=>opts.push(['eigen:'+o.id,'Eigene Musik: '+o.name]));
   if(isOwn(S.sound)?!ownOf(S.sound):!MEL[S.sound])S.sound='ode';
   $('snd').innerHTML=opts.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$('snd').value=S.sound||'ode';
-  $('sndName').textContent=OWN.length?'':'MP3s vom Gerät, z. B. deine Lieblingssongs. Sie bleiben nur auf diesem Gerät.';
+  $('sndName').textContent=OWN.length?'':'Musik oder Videos vom Gerät (bei Videos zählt der Ton der ersten Minute). Alles bleibt nur auf diesem Gerät.';
   $('ownList').innerHTML=OWN.map(o=>`<div class="p"><button data-op="${esc(o.id)}">${esc(o.name)}</button><button class="x" data-od="${esc(o.id)}" aria-label="${esc(o.name)} entfernen">✕</button></div>`).join('');
 }
 let curOut=null;
@@ -461,9 +461,30 @@ $('tSnd').onclick=()=>{
   $('dOk').onclick=()=>{stopSound();close()};
 };
 $('sndTest').onclick=()=>{unlockAudio();playMel($('snd').value)};
-$('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let n=0,big=0,last=null;
-  for(const f of F){if(f.size>20e6){big++;continue}const id=newId();OWN.push({id,name:f.name.replace(/\.[^.]+$/,''),blob:f,url:URL.createObjectURL(f)});last='eigen:'+id;n++}
-  try{await saveOwn();if(last){S.sound=last;save()}renderSnd();$('sndName').textContent=`${n} ${n===1?'Titel':'Titel'} hinzugefügt.${big?` ${big} zu groß (höchstens 20 MB).`:''}`}
+// Ton aus Video oder großer Datei herauslösen: höchstens 60 s, mono, als WAV
+async function toWav(f){
+  const C=window.AudioContext||window.webkitAudioContext;const c=new C();
+  const buf=await new Promise((ok,no)=>{f.arrayBuffer().then(ab=>{const pr=c.decodeAudioData(ab,ok,no);if(pr&&pr.catch)pr.catch(no)}).catch(no)});
+  const sr=22050,len=Math.min(buf.duration,60),n=Math.floor(len*sr);
+  const oc=new OfflineAudioContext(1,n,sr);const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+  const r=await oc.startRendering();try{c.close()}catch(e){}
+  const d=r.getChannelData(0),out=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)out.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');out.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+  out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+  return new Blob([out],{type:'audio/wav'});
+}
+$('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let n=0,bad=0,last=null;
+  for(const f of F){
+    let blob=f;const isVid=/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name);
+    if(isVid||f.size>20e6){
+      if(f.size>300e6){bad++;continue}
+      $('sndName').textContent=`Ton wird aus „${f.name}“ herausgelöst …`;
+      try{blob=await toWav(f)}catch(err){bad++;continue}
+    }
+    const id=newId();OWN.push({id,name:f.name.replace(/\.[^.]+$/,''),blob,url:URL.createObjectURL(blob)});last='eigen:'+id;n++}
+  try{await saveOwn();if(last){S.sound=last;save()}renderSnd();$('sndName').textContent=`${n} Titel hinzugefügt.${bad?` ${bad} ${bad===1?'Datei konnte':'Dateien konnten'} nicht gelesen werden.`:''}${n&&F.some(f=>/^video\//.test(f.type))?' Bei Videos wird die erste Minute verwendet.':''}`}
   catch(err){$('sndName').textContent='Speicher voll oder nicht verfügbar. Bitte weniger oder kürzere Titel wählen.'}
   e.target.value='';
 };
