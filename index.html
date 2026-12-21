@@ -254,7 +254,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (25)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (26)</p>
   </main>
 </div>
 
@@ -491,7 +491,8 @@ const MEL={
   'klassik-6':{name:'Lovely Piano Song',grp:'Klassik und Piano',file:'musik/klassik-6.mp3'},
   'klassik-7':{name:'Isolation Waltz',grp:'Klassik und Piano',file:'musik/klassik-7.mp3'},
   piep:{name:'Piepton (kurz)',grp:'Signaltöne',inst:'square',seq:[[880,0,.28],[880,.35,.28],[1320,.7,.4]],len:1.1},
-  alarm:{name:'Wecker (laut)',grp:'Signaltöne',inst:'square',seq:Array.from({length:12},(_,k)=>[k%2?1047:1319,k*.12+Math.floor(k/4)*.25,.1]),len:2.2}
+  alarm:{name:'Wecker (laut)',grp:'Signaltöne',inst:'square',seq:Array.from({length:12},(_,k)=>[k%2?1047:1319,k*.12+Math.floor(k/4)*.25,.1]),len:2.2},
+  uboot:{name:'U-Boot-Tauchalarm',grp:'Signaltöne',inst:'klaxon',seq:[[0,0,1],[0,1.25,1]],len:2.5}
 };
 let OWN=[];const customEl=new Audio();customEl.preload='auto';
 const DEF_SND='klassik-3';
@@ -533,6 +534,14 @@ function playMel(k){ // spielt einmal, gibt die Dauer in Sekunden zurück
     const voice=(type,f,st,du,v,dec)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
       g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(v,t0+st+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+st+dec);
       o.connect(g).connect(out);o.start(t0+st);o.stop(t0+st+dec+.05)};
+    if(m.inst==='klaxon'){ // selbst erzeugtes Tauchalarm-Horn ("Aooga")
+      const sh=ac.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*3)}sh.curve=cv;
+      const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;sh.connect(lp).connect(out);
+      for(const [,st,du] of m.seq){for(const [type,mul,v] of [['sawtooth',1,.35],['square',1.005,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;
+        o.frequency.setValueAtTime(140*mul,t0+st);o.frequency.exponentialRampToValueAtTime(330*mul,t0+st+.35);o.frequency.setValueAtTime(330*mul,t0+st+du);
+        g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(v,t0+st+.05);g.gain.setValueAtTime(v,t0+st+du-.08);g.gain.exponentialRampToValueAtTime(0.0001,t0+st+du);
+        o.connect(g).connect(sh);o.start(t0+st);o.stop(t0+st+du+.05)}}
+      return m.len}
     for(const [f,st,du] of m.seq){
       if(m.inst==='square')voice('square',f,st,du,.3,du);
       else if(m.inst==='box'){voice('sine',f,st,du,.45,Math.max(du,1.2));voice('sine',f*4,st,du,.08,.5)}
@@ -542,9 +551,9 @@ function playMel(k){ // spielt einmal, gibt die Dauer in Sekunden zurück
   return m.len;
 }
 let loopT=null,loopEnd=0;
-function beep(){loopEnd=Date.now()+5*60*1000;
-  if(isAudio(S.sound)){stopSound();customEl.loop=true;const tok=playTok=Symbol();setSrc(S.sound).then(u=>{if(!u||tok!==playTok||!T.alarm)return;try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}})}
-  else (function rep(){if(!T.alarm||Date.now()>loopEnd)return stopAlarm();const d=playMel(S.sound);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}loopT=setTimeout(rep,(d+1.2)*1000)})();
+function beep(k){k=k||S.sound;loopEnd=Date.now()+5*60*1000;
+  if(isAudio(k)){stopSound();customEl.loop=true;const tok=playTok=Symbol();setSrc(k).then(u=>{if(!u||tok!==playTok||!T.alarm)return;try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}})}
+  else (function rep(){if(!T.alarm||Date.now()>loopEnd)return stopAlarm();const d=playMel(k);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}loopT=setTimeout(rep,(d+1.2)*1000)})();
 }
 function stopAlarm(){clearTimeout(loopT);loopT=null;customEl.loop=false;stopSound()}
 $('ownList').addEventListener('click',e=>{const pl=e.target.dataset.op,d=e.target.dataset.od;
@@ -593,8 +602,8 @@ $('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;
   e.target.value='';
 };
 let wl=null;const keepAwake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
-function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
-function stopT(){if(commitOver()&&S.phase==='game')renderGame();stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.left=0;renderTimer()}
+function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;T.dive=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
+function stopT(){if(commitOver()&&S.phase==='game')renderGame();stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.dive=false;T.left=0;renderTimer()}
 function tapPlayer(p){
   if(T.p===p&&!T.alarm){ // gleicher Spieler: Pause/Weiter
     T.run?pause():resume();return}
@@ -603,7 +612,8 @@ function tapPlayer(p){
 function pause(){if(!T.run)return;T.left=T.end-Date.now();T.run=false;clearInterval(T.iv);renderTimer()}
 function resume(){if(T.run||T.p==null)return;unlockAudio();T.end=Date.now()+T.left;T.run=true;T.iv=setInterval(tick,200);renderTimer()}
 function tick(){
-  if(T.alarm){renderTimer(true);const el=document.querySelector(`[data-ot="${T.p}"]`);if(el)el.textContent=fmtOv(overMs(T.p));return}
+  if(T.alarm){if(S.pen===-10&&!T.dive&&T.end&&Date.now()-T.end>=10000){T.dive=true;stopAlarm();beep('uboot')}
+    renderTimer(true);const el=document.querySelector(`[data-ot="${T.p}"]`);if(el)el.textContent=fmtOv(overMs(T.p));return}
   if(!T.run)return;const l=T.end-Date.now();
   if(l<=0){T.run=false;T.alarm=true;T.left=0;beep();renderTimer();return}
   T.left=l;renderTimer(true);
