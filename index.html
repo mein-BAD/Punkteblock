@@ -73,7 +73,7 @@ tr.pen td.neg{color:var(--red)}
 .pad button.go{font-size:22px;background:var(--green);border-color:var(--green);color:#0f2a14;font-weight:800}
 body.padopen{padding-bottom:330px}
 body.padopen .ov{align-items:flex-start;padding-top:max(24px,env(safe-area-inset-top))}
-.trow input[type=number]{width:62px;flex:none;text-align:center;padding:0 4px}
+.trow input{width:62px;flex:none;text-align:center;padding:0 4px}
 .trow .sel{flex:1;min-width:0}
 .tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ico{width:44px;padding:0}
@@ -169,7 +169,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
     <div class="card">
       <h2 style="font-size:22px">Regeln</h2>
       <label class="f" for="target">Zielpunktestand</label>
-      <input id="target" type="number" inputmode="numeric" min="1" value="500">
+      <input id="target" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="500">
       <label class="f">Punkte zählen</label>
       <div class="seg" id="dirSeg">
         <button data-v="up">Aufwärts ab 0</button>
@@ -182,7 +182,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <button data-v="lose">verliert</button>
       </div>
       <label class="f" for="sMin">Zeiteinstellung</label>
-      <div class="row trow" style="flex-wrap:nowrap"><input id="sMin" type="number" inputmode="numeric" min="0" max="99" aria-label="Minuten"><span>:</span><input id="sSec" type="number" inputmode="numeric" min="0" max="59" aria-label="Sekunden">
+      <div class="row trow" style="flex-wrap:nowrap"><input id="sMin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Minuten"><span>:</span><input id="sSec" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Sekunden">
         <select id="snd2" class="sel" aria-label="Melodie"></select><button id="snd2Stop" style="flex:none;width:44px;padding:0" aria-label="Melodie stoppen" title="Stoppen"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
       <label class="f">Strafpunkte für Überzeit (optional)</label>
       <div class="seg" id="penSeg">
@@ -254,7 +254,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (24)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (25)</p>
   </main>
 </div>
 
@@ -394,22 +394,23 @@ function renderGame(){
 $('tbl').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
 $('tbl').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
 /* ---------- eigenes Zahlenfeld (Touch-Geräte) ---------- */
-const padGroup=el=>el.id==='dVal'?[el]:el.id==='gMin'||el.id==='gSec'?[$('gMin'),$('gSec')]:[...document.querySelectorAll('#tbl input[data-e]')];
-const padField=()=>{const a=document.activeElement;return a&&(a.id==='gMin'||a.id==='gSec'||a.id==='dVal'||a.dataset?.e!=null)?a:null};
+const SETUPPAD=['target','sMin','sSec'];const isPadEl=t=>!!t&&(['gMin','gSec','dVal',...SETUPPAD].includes(t.id)||t.dataset?.e!=null);
+const padGroup=el=>SETUPPAD.includes(el.id)?SETUPPAD.map($):el.id==='dVal'?[el]:el.id==='gMin'||el.id==='gSec'?[$('gMin'),$('gSec')]:[...document.querySelectorAll('#tbl input[data-e]')];
+const padField=()=>{const a=document.activeElement;return isPadEl(a)?a:null};
 function padOpen(){if(!PAD)return;$('pad').hidden=false;document.body.classList.add('padopen');
   setTimeout(()=>{const f=padField();if(!f)return;const r=f.getBoundingClientRect(),padTop=$('pad').getBoundingClientRect().top;if(r.bottom>padTop-12)window.scrollBy({top:r.bottom-padTop+24,behavior:'smooth'})},30)}
 function padClose(){$('pad').hidden=true;document.body.classList.remove('padopen')}
-document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='gMin'||t.id==='gSec'||t.id==='dVal'||t.dataset?.e!=null){t.dataset.fresh=1;padOpen()}});
+document.addEventListener('focusin',e=>{const t=e.target;if(isPadEl(t)){t.dataset.fresh=1;padOpen()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!padField())padClose()},0));
 $('pad').addEventListener('pointerdown',e=>e.preventDefault()); // Fokus bleibt im Feld
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=padField();if(!f)return;const k=b.dataset.k;
   if(k==='ok'){if(f.id==='dVal'){padClose();$('dOk').click();return}if(f.id==='gSec'||f.id==='gMin'){confirmTime();padClose();return}
     {const g=padGroup(f),i=g.indexOf(f);if(i<g.length-1){g[i+1].focus({preventScroll:true});return}}
-    f.blur();padClose();
+    f.blur();padClose();if(SETUPPAD.includes(f.id)){renderSetup();return}
     const enter=()=>{$('addRound').click();setTimeout(()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.e!=null)a.blur();padClose()},0)};
     if([...document.querySelectorAll('#tbl input[data-e]')].every(x=>!x.value.trim()))ask('Alle Felder sind leer. Runde mit lauter Nullen eintragen?','Eintragen',enter);else enter();return}
   if(k==='l'||k==='r'){const g=padGroup(f),i=g.indexOf(f),n=g[i+(k==='r'?1:-1)];if(n)n.focus({preventScroll:true});return}
-  const max=f.id==='gMin'||f.id==='gSec'?2:5;
+  const max=['gMin','gSec','sMin','sSec'].includes(f.id)?2:5;
   if(k==='bs')f.value=f.dataset.fresh?'':f.value.slice(0,-1);else f.value=(f.dataset.fresh?'':f.value)+k;
   f.value=f.value.slice(0,max);delete f.dataset.fresh;f.dispatchEvent(new Event('input',{bubbles:true}));
 });
@@ -628,6 +629,7 @@ $('gSec').oninput=e=>{let v=e.target.value=e.target.value.replace(/\D/g,'').slic
 function confirmTime(){$('gMin').value=S.tMin;$('gSec').value=S.tSec;document.activeElement&&document.activeElement.blur()}
 $('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('gSec').focus()}});
 $('gSec').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmTime()}});
+if(PAD)SETUPPAD.forEach(id=>$(id).inputMode='none');
 for(const id of ['gMin','gSec']){const el=$(id);if(PAD)el.inputMode='none';
   el.addEventListener('focus',()=>{el.placeholder=el.value;el.value=''});
   el.addEventListener('blur',()=>{el.placeholder='';el.value=id==='gMin'?S.tMin:S.tSec})}
