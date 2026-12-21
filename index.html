@@ -61,6 +61,10 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--gold);width:0}
 
+.ot{display:block;min-height:0;font-size:12px;font-weight:700;color:var(--red);line-height:1.2}
+.ot:empty{display:none}
+tr.pen td{font-size:14px;color:var(--mute)}
+tr.pen td.neg{color:var(--red)}
 .tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ico{width:44px;padding:0}
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
@@ -163,6 +167,11 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <button data-v="win">gewinnt</button>
         <button data-v="lose">verliert</button>
       </div>
+      <label class="f">Strafpunkte für Überzeit (optional)</label>
+      <div class="seg" id="penSeg">
+        <button data-v="0">Aus</button><button data-v="1">je 1 Sek.</button><button data-v="5">je 5 Sek.</button><button data-v="10">je 10 Sek.</button>
+      </div>
+      <p class="hint" id="penHint"></p>
     </div>
     <div class="card"><div class="row" style="flex-wrap:nowrap"><label class="f" for="pName" style="margin:0;flex:1">Als Profil speichern (optional)</label><button class="qm" id="pHelp" aria-label="Was ist ein Profil?" aria-expanded="false">?</button></div>
       <p class="hint" id="pHint" hidden>Ein Profil merkt sich Spieler und Regeln, z. B. „Rommé mit Familie“. Gespeicherte Profile erscheinen oben als Knöpfe, Antippen lädt sie. Das ✕ löscht ein Profil.</p>
@@ -217,7 +226,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (15)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (16)</p>
   </main>
 </div>
 
@@ -240,7 +249,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
-const fresh=()=>({sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({pen:0,over:[],sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -260,6 +269,8 @@ function renderSetup(){
   $('target').value=S.target;$('sMin').value=S.tMin;$('sSec').value=S.tSec;
   for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.dir);
   for(const b of $('ruleSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.rule);
+  for(const b of $('penSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===(S.pen||0));
+  $('penHint').textContent=S.pen?`Wer seine Zeit überzieht, bekommt 1 Strafpunkt je volle ${S.pen} Sekunde${S.pen>1?'n':''} Überzeit, zusammengezählt über das ganze Spiel. Die Strafpunkte wirken immer gegen den Spieler.`:'Aus: Überzeit wird nur angezeigt, zählt aber nicht.';
   $('dirHint').textContent=S.dir==='up'?`Alle starten bei 0. Ziel erreicht bei ${S.target} oder mehr.`:`Alle starten bei ${S.target}, Punkte werden abgezogen. Ziel erreicht bei 0 oder weniger.`;
 }
 $('names').addEventListener('input',e=>{if(e.target.dataset.i!=null){S.players[+e.target.dataset.i]=e.target.value;save()}});
@@ -269,6 +280,7 @@ $('target').oninput=e=>{S.target=Math.max(1,parseInt(e.target.value)||0);save();
 const renderSetupHint=()=>{$('dirHint').textContent=S.dir==='up'?`Alle starten bei 0. Ziel erreicht bei ${S.target} oder mehr.`:`Alle starten bei ${S.target}, Punkte werden abgezogen. Ziel erreicht bei 0 oder weniger.`};
 $('dirSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.dir=v;save();renderSetup()}};
 $('ruleSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.rule=v;save();renderSetup()}};
+$('penSeg').onclick=e=>{const v=e.target.dataset.v;if(v!=null){S.pen=+v;save();renderSetup()}};
 $('sMin').oninput=e=>{S.tMin=clamp(e.target.value,99);save()};
 $('sSec').oninput=e=>{S.tSec=clamp(e.target.value,59);save()};
 const selAll=e=>{const t=e.target;setTimeout(()=>{try{t.select()}catch(x){}},0)};
@@ -283,11 +295,16 @@ $('start').onclick=()=>{
   if(!(S.target>0)){$('setupErr').textContent='Bitte einen Zielpunktestand größer 0 eingeben.';return}
   if(S.tMin*60+S.tSec<1){S.tSec=30}
   $('setupErr').textContent='';
-  S.players=names;S.paused=false;S.phase='game';S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();show();
+  S.players=names;S.paused=false;S.phase='game';S.rounds=[];S.over=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();show();
 };
 
 /* ---------- Spielstand ---------- */
-const sums=upto=>S.players.map((_,p)=>S.rounds.slice(0,upto).reduce((a,r)=>a+(r[p]||0),0));
+const overMs=p=>((S.over||[])[p]||0)+(T.alarm&&T.p===p&&T.end?Math.max(0,Date.now()-T.end):0);
+const penPts=p=>S.pen?Math.floor(((S.over||[])[p]||0)/1000/S.pen):0;
+const penRaw=p=>S.rule==='win'?-penPts(p):penPts(p); // Strafpunkte wirken immer gegen den Spieler
+const sums=upto=>S.players.map((_,p)=>S.rounds.slice(0,upto).reduce((a,r)=>a+(r[p]||0),0)+penRaw(p));
+function commitOver(){if(T.alarm&&T.p!=null&&T.end){S.over=S.over||[];S.over[T.p]=(S.over[T.p]||0)+Math.max(0,Date.now()-T.end);T.end=Date.now();save();return true}return false}
+const fmtOv=ms=>{const s=Math.floor(ms/1000);return s>0?'+'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''};
 const disp=s=>S.dir==='up'?s:S.target-s;
 const reached=v=>S.dir==='up'?v>=S.target:v<=0;
 const over=v=>S.dir==='up'?v-S.target:-v;
@@ -317,7 +334,7 @@ function result(){
 function renderGame(){
   const tot=sums(S.rounds.length).map(disp);
   const res=result();
-  $('ruleLine').textContent=`${S.profileName?S.profileName+' · ':''}Ziel ${S.target} · ${S.dir==='up'?'aufwärts ab 0':'abwärts bis 0'} · zuerst am Ziel ${S.rule==='win'?'gewinnt':'verliert'}`;
+  $('ruleLine').textContent=`${S.profileName?S.profileName+' · ':''}Ziel ${S.target} · ${S.dir==='up'?'aufwärts ab 0':'abwärts bis 0'} · zuerst am Ziel ${S.rule==='win'?'gewinnt':'verliert'}${S.pen?` · Strafpunkt je ${S.pen} Sek. Überzeit`:''}`;
   // leader: closest to goal (win) / farthest (lose)
   const dist=tot.map(v=>S.dir==='up'?S.target-v:v);
   const best=S.rule==='win'?Math.min(...dist):Math.max(...dist);
@@ -326,14 +343,15 @@ function renderGame(){
     const far=others.length?(()=>{const mx=Math.max(...others.map(i=>dd[i]));return others.filter(i=>dd[i]===mx)})():[];
     if(S.rule==='win'){W=res.first;L=far}else{L=res.first;W=far}}
   const FLAG='<span class="flag" aria-label="Sieger">🏁</span>';
-  const head=`<thead><tr><th>Nr.</th>${S.players.map((n,i)=>`<th><button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}${W.includes(i)?FLAG:''}</button></th>`).join('')}</tr></thead>`;
+  const head=`<thead><tr><th>Nr.</th>${S.players.map((n,i)=>`<th><span class="ot" data-ot="${i}">${fmtOv(overMs(i))}</span><button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}${W.includes(i)?FLAG:''}</button></th>`).join('')}</tr></thead>`;
   const sum=res?`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${W.includes(i)?'wn':''} ${L.includes(i)?'ls':''}">${W.includes(i)?FLAG+' ':''}${v}<span class="goal">${W.includes(i)?'Sieger':L.includes(i)?'verloren':''}</span></td>`).join('')}</tr>`
    :`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${S.rounds.length&&dist[i]===best?'lead':''} ${v<0?'neg':''}">${v}<span class="goal">${S.rounds.length&&dist[i]===best?'führt<br>':''}${S.dir==='up'?(S.target-v>0?'noch '+(S.target-v):'Ziel erreicht'):(v>0?'noch '+v:'Ziel erreicht')}</span></td>`).join('')}</tr>`;
   const from=showAll?0:Math.max(0,S.rounds.length-2);
   const more=from>0?`<tr class="more" id="moreRow"><td colspan="${S.players.length+1}">${from} ältere ${from===1?'Runde':'Runden'} ausgeblendet, antippen zum Anzeigen</td></tr>`:(showAll&&S.rounds.length>2?`<tr class="more" id="moreRow"><td colspan="${S.players.length+1}">Ältere Runden wieder ausblenden</td></tr>`:'');
   const rows=S.rounds.slice(from).map((r,k)=>{const ri=from+k;return`<tr><td>${ri+1}</td>${r.map((v,i)=>`<td class="c ${v<0?'neg':''}" data-r="${ri}" data-p="${i}">${v}</td>`).join('')}</tr>`}).join('');
   const inp=res?'':`<tr class="inrow"><td>${S.rounds.length+1}</td>${S.players.map((n,i)=>`<td><input id="e${i}" data-e="${i}" type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off" aria-label="Punkte ${esc(n)} Runde ${S.rounds.length+1}" value="${esc(S.draft[i]??'')}" placeholder="0" enterkeyhint="${i===S.players.length-1?'done':'next'}"></td>`).join('')}</tr>`;
-  $('tbl').innerHTML=head+`<tbody>${more}${rows}${inp}${sum}</tbody>`;
+  const penRow=S.pen?`<tr class="pen"><td title="Strafpunkte">Strafe</td>${S.players.map((_,i)=>{const v=penRaw(i);return`<td class="${v?'neg':''}">${v>0?'+'+v:v}</td>`}).join('')}</tr>`:'';
+  $('tbl').innerHTML=head+`<tbody>${more}${rows}${inp}${penRow}${sum}</tbody>`;
   $('winBox').innerHTML='';
   archiveSoon(res);
   // entry
@@ -360,8 +378,8 @@ $('tbl').addEventListener('click',e=>{
   const c=e.target.closest('td.c');if(c){editCell(+c.dataset.r,+c.dataset.p);return}
   if(e.target.closest('#moreRow')){showAll=!showAll;renderGame()}
 });
-$('newSame').onclick=()=>ask('Neues Spiel mit denselben Spielern und Regeln starten? Das aktuelle Spiel bleibt im Spielarchiv.','Neues Spiel',()=>{S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();stopT();renderGame()});
-$('toSetup').onclick=()=>ask('Zurück zu Spielern und Regeln? Das aktuelle Spiel bleibt im Spielarchiv.','Zurück',()=>{S.phase='setup';S.paused=false;S.rounds=[];S.draft=[];save();stopT();show()});
+$('newSame').onclick=()=>ask('Neues Spiel mit denselben Spielern und Regeln starten? Das aktuelle Spiel bleibt im Spielarchiv.','Neues Spiel',()=>{stopT();S.rounds=[];S.over=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();renderGame()});
+$('toSetup').onclick=()=>ask('Zurück zu Spielern und Regeln? Das aktuelle Spiel bleibt im Spielarchiv.','Zurück',()=>{stopT();S.phase='setup';S.paused=false;S.rounds=[];S.over=[];S.draft=[];save();show()});
 
 /* ---------- Dialoge ---------- */
 const ov=$('ov'),ovb=$('ovBody');
@@ -520,8 +538,8 @@ $('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;
   e.target.value='';
 };
 let wl=null;const keepAwake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
-function startT(p){stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
-function stopT(){stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.left=0;renderTimer()}
+function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
+function stopT(){if(commitOver()&&S.phase==='game')renderGame();stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.left=0;renderTimer()}
 function tapPlayer(p){
   if(T.p===p&&!T.alarm){ // gleicher Spieler: Pause/Weiter
     T.run?pause():resume();return}
@@ -530,7 +548,7 @@ function tapPlayer(p){
 function pause(){if(!T.run)return;T.left=T.end-Date.now();T.run=false;clearInterval(T.iv);renderTimer()}
 function resume(){if(T.run||T.p==null)return;unlockAudio();T.end=Date.now()+T.left;T.run=true;T.iv=setInterval(tick,200);renderTimer()}
 function tick(){
-  if(T.alarm){renderTimer(true);return}
+  if(T.alarm){renderTimer(true);const el=document.querySelector(`[data-ot="${T.p}"]`);if(el)el.textContent=fmtOv(overMs(T.p));return}
   if(!T.run)return;const l=T.end-Date.now();
   if(l<=0){T.run=false;T.alarm=true;T.left=0;beep();renderTimer();return}
   T.left=l;renderTimer(true);
@@ -577,7 +595,7 @@ async function loadPros(){const db=await getDb();if(!db)return;
     setLocalP();if(S.phase==='setup')renderPros()}catch(e){}}
 $('pros').addEventListener('click',e=>{
   const l=e.target.dataset.pl,d=e.target.dataset.pd;
-  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),target:p.target,dir:p.dir,rule:p.rule,tMin:p.tMin,tSec:p.tSec,sound:p.sound||S.sound,profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
+  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),target:p.target,dir:p.dir,rule:p.rule,pen:p.pen||0,tMin:p.tMin,tSec:p.tSec,sound:p.sound||S.sound,profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
   if(d){const p=PR[d];ask(`Profil „${p.name}“ löschen? Gespeicherte Spiele bleiben im Archiv.`,'Löschen',async()=>{delete PR[d];setLocalP();if(S.profileId===d){S.profileId=null;S.profileName='';save()}
     renderSetup();const db=await getDb();if(db){try{await db.doc('profiles/'+d).delete()}catch(e){}}})}
 });
@@ -585,7 +603,7 @@ $('pSave').onclick=async()=>{
   const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Profilnamen eingeben.';return}
   const ex=Object.values(PR).find(p=>p.name.toLowerCase()===name.toLowerCase());
   const id=ex?ex.id:newId();
-  const p={id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),target:S.target,dir:S.dir,rule:S.rule,tMin:S.tMin,tSec:S.tSec,sound:S.sound,savedAt:Date.now()};
+  const p={id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),target:S.target,dir:S.dir,rule:S.rule,pen:S.pen||0,tMin:S.tMin,tSec:S.tSec,sound:S.sound,savedAt:Date.now()};
   PR[id]=p;setLocalP();S.profileId=id;S.profileName=name;save();renderSetup();
   $('pMsg').textContent=ex?`Profil „${name}“ aktualisiert.`:`Profil „${name}“ gespeichert.`;
   const db=await getDb();if(db){try{await db.doc('profiles/'+id).set({...p,players:JSON.stringify(p.players)})}catch(e){}}
@@ -609,7 +627,7 @@ let lastSig='',aT=null;
 function archiveSoon(res){
   if(!S.gameId||!S.rounds.length)return;
   const sig=JSON.stringify([S.gameId,S.players,S.rounds]);if(sig===lastSig)return;lastSig=sig;
-  const rec={id:S.gameId,startedAt:S.startedAt||Date.now(),savedAt:Date.now(),players:S.players.slice(),profileId:S.profileId,profileName:S.profileName||'',target:S.target,dir:S.dir,rule:S.rule,
+  const rec={id:S.gameId,startedAt:S.startedAt||Date.now(),savedAt:Date.now(),players:S.players.slice(),profileId:S.profileId,profileName:S.profileName||'',target:S.target,dir:S.dir,rule:S.rule,pen:S.pen||0,overJ:JSON.stringify(S.over||[]),
     rounds:S.rounds.map(r=>r.slice()),totals:sums(S.rounds.length).map(disp),finished:!!res,result:resText(res)};
   const a=localArch();a[rec.id]=rec;setLocal(a);
   clearTimeout(aT);aT=setTimeout(async()=>{const db=await getDb();let ok=false;
@@ -668,7 +686,7 @@ $('archList').addEventListener('click',e=>{
   if(d!=null){const g=A[+d];ask(`Spiel vom ${fmtDate(g.startedAt)} endgültig löschen?`,'Löschen',async()=>{const a=localArch();delete a[g.id];setLocal(a);
     const db=await getDb();if(db){try{await db.doc('games/'+g.id).delete()}catch(e){}}A.splice(+d,1);fillFilter();renderArch()})}
   if(c!=null){const g=A[+c];ask('Dieses Spiel fortsetzen? Das aktuelle Spiel bleibt im Archiv.','Weiterspielen',()=>{
-    Object.assign(S,{phase:'game',players:g.players.slice(),target:g.target,dir:g.dir,rule:g.rule,rounds:g.rounds.map(r=>r.slice()),draft:[],gameId:g.id,startedAt:g.startedAt,profileId:g.profileId||null,profileName:g.profileName||''});
+    Object.assign(S,{phase:'game',players:g.players.slice(),target:g.target,dir:g.dir,rule:g.rule,rounds:g.rounds.map(r=>r.slice()),pen:g.pen||0,over:(()=>{try{return JSON.parse(g.overJ||'[]')}catch(e){return[]}})(),draft:[],gameId:g.id,startedAt:g.startedAt,profileId:g.profileId||null,profileName:g.profileName||''});
     lastSig='';save();stopT();show()})}
 });
 const standalone=!window.claude;
