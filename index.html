@@ -262,7 +262,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (31)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (32)</p>
   </main>
 </div>
 
@@ -858,11 +858,12 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
   if(standalone)return;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let dp=null;
-  const wrap=document.createElement('div');wrap.style.cssText='margin:14px 0 4px';wrap.hidden=!ios;
-  wrap.innerHTML='<button id="instBtn" style="width:100%">📲 App installieren</button>';
-  document.getElementById('setup').appendChild(wrap);
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;wrap.hidden=false});
-  addEventListener('appinstalled',()=>{wrap.hidden=true;dp=null});
+  const wraps=[document.getElementById('setup'),document.querySelector('#game main')].filter(Boolean).map(host=>{
+    const w=document.createElement('div');w.style.cssText='margin:14px 0 4px';w.hidden=!ios;
+    w.innerHTML='<button class="instBtn" style="width:100%">📲 App installieren</button>';host.appendChild(w);return w});
+  const showAll=v=>wraps.forEach(w=>w.hidden=!v);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;showAll(true)});
+  addEventListener('appinstalled',()=>{showAll(false);dp=null});
   const share='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
   function help(){
     const ov=document.createElement('div');ov.className='ov';ov.style.display='flex';
@@ -877,9 +878,10 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
       <button class="go" style="width:100%">Verstanden</button></div>`;
     ov.addEventListener('click',e=>{if(e.target===ov||e.target.tagName==='BUTTON')ov.remove()});
     document.body.appendChild(ov)}
-  document.getElementById('instBtn').onclick=async()=>{
-    if(dp&&!ios){dp.prompt();try{const r=await dp.userChoice;if(r.outcome==='accepted')wrap.hidden=true}catch(e){}dp=null;return}
+  const go=async()=>{
+    if(dp&&!ios){dp.prompt();try{const r=await dp.userChoice;if(r.outcome==='accepted')showAll(false)}catch(e){}dp=null;return}
     help()};
+  document.querySelectorAll('.instBtn').forEach(b=>b.onclick=go);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
