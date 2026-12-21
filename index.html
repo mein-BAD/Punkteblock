@@ -65,8 +65,8 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 .ot:empty{display:none}
 tr.pen td{font-size:14px;color:var(--mute)}
 tr.pen td.neg{color:var(--red)}
-#graceBtn{width:100%;margin-top:8px}
-#graceBtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#10231b}
+#graceBtn,#cdBtn{width:100%;margin-top:8px}
+#graceBtn[aria-pressed=true],#cdBtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#10231b}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:light-dark(#c9d8ec,#060f1d);box-shadow:0 -4px 16px rgba(0,0,0,.3)}
 .pad[hidden]{display:none}
 .pad button{min-height:52px;font-size:26px;font-weight:600;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0}
@@ -188,6 +188,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <label class="f" for="sMin">Zeiteinstellung</label>
       <div class="row trow" style="flex-wrap:nowrap"><input id="sMin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Minuten"><span>:</span><input id="sSec" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Sekunden">
         <select id="snd2" class="sel" aria-label="Melodie"></select><button id="snd2Stop" style="flex:none;width:44px;padding:0" aria-label="Melodie stoppen" title="Stoppen"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
+      <button id="cdBtn" aria-pressed="true">Piepton in den letzten 5 Sek.</button>
       <label class="f">Strafpunkte für Überzeit (optional)</label>
       <div class="seg" id="penSeg">
         <button data-v="0">Aus</button><button data-v="1">je 1 Sek.</button><button data-v="5">je 5 Sek.</button><button data-v="10">je 10 Sek.</button>
@@ -261,7 +262,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (30)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (31)</p>
   </main>
 </div>
 
@@ -285,7 +286,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
 const PAD=matchMedia('(pointer:coarse)').matches;
-const fresh=()=>({spielId:null,spielName:'',pen:0,grace:false,over:[],overG:[],sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({spielId:null,spielName:'',pen:0,grace:false,cd:true,over:[],overG:[],sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -305,6 +306,7 @@ function renderSetup(){
   for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.dir);
   for(const b of $('ruleSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.rule);
   for(const b of $('penSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===(S.pen||0));
+  $('cdBtn').setAttribute('aria-pressed',S.cd!==false);$('cdBtn').textContent=(S.cd!==false?'✓ ':'')+'Piepton in den letzten 5 Sek.';
   $('graceBtn').setAttribute('aria-pressed',!!S.grace);$('graceBtn').textContent=(S.grace?'✓ ':'')+'Erste 10 Sek. pro Zug frei';$('graceBtn').disabled=!S.pen;
   $('penHint').textContent=S.pen?`Wer seine Zeit überzieht, bekommt 1 Strafpunkt je volle ${S.pen} Sekunde${S.pen>1?'n':''} Überzeit${S.grace?', die ersten 10 Sekunden pro Zug sind frei':''}. Zusammengezählt über das ganze Spiel, wirkt immer gegen den Spieler. Bis zum ersten Strafpunkt läuft die Melodie, danach der Tauchalarm.`:'Aus: Überzeit wird nur angezeigt, zählt aber nicht.';
   $('dirHint').textContent=S.dir==='up'?`Alle starten bei 0. Ziel erreicht bei ${S.target} oder mehr.`:`Alle starten bei ${S.target}, Punkte werden abgezogen. Ziel erreicht bei 0 oder weniger.`;
@@ -317,6 +319,7 @@ const renderSetupHint=()=>{$('dirHint').textContent=S.dir==='up'?`Alle starten b
 $('dirSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.dir=v;save();renderSetup()}};
 $('ruleSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.rule=v;save();renderSetup()}};
 $('penSeg').onclick=e=>{const v=e.target.dataset.v;if(v!=null){S.pen=+v;save();renderSetup()}};
+$('cdBtn').onclick=()=>{S.cd=S.cd===false;save();renderSetup()};
 $('graceBtn').onclick=()=>{S.grace=!S.grace;save();renderSetup()};
 function normPen(o){if(o.pen<0){o.pen=1;o.grace=true}o.grace=!!o.grace;return o}
 $('sMin').oninput=e=>{S.tMin=clamp(e.target.value,99);save()};
@@ -612,7 +615,7 @@ $('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;
   e.target.value='';
 };
 let wl=null;const keepAwake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
-function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;T.dive=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
+function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;T.dive=false;T.lastPip=null;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
 function stopT(){if(commitOver()&&S.phase==='game')renderGame();stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.dive=false;T.left=0;renderTimer()}
 function tapPlayer(p){
   if(T.p===p&&!T.alarm){ // gleicher Spieler: Pause/Weiter
@@ -626,8 +629,12 @@ function tick(){
     renderTimer(true);const el=document.querySelector(`[data-ot="${T.p}"]`);if(el)el.textContent=fmtOv(overMs(T.p));return}
   if(!T.run)return;const l=T.end-Date.now();
   if(l<=0){T.run=false;T.alarm=true;T.left=0;beep();renderTimer();return}
-  T.left=l;renderTimer(true);
+  T.left=l;const sl=Math.ceil(l/1000);if(S.cd!==false&&sl<=5&&sl!==T.lastPip){T.lastPip=sl;pip(sl===1?1320:880,sl===1?.22:.1)}
+  renderTimer(true);
 }
+function pip(f,d){try{if(!ac)return;const t=ac.currentTime+.01,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.setValueAtTime(.25,t+d-.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function renderBig(){ // großer Stopp-Knopf über der Tabelle, nur am Handy, solange ein Zug läuft
   const idle=T.p==null,show=PAD&&!idle&&!$('game').hidden&&$('arch').hidden;$('bigStop').hidden=!show;if(!show)return;
   $('bigStop').style.top=Math.max(0,$('timer').closest('.top').getBoundingClientRect().bottom)+'px';
@@ -697,7 +704,7 @@ $('pSave').onclick=async()=>{
 const SKEY='punkteblock-spiele';let SP={};
 const setLocalS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}};
 try{SP=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
-const RULES=['target','dir','rule','pen','grace','tMin','tSec','sound','winSound'];
+const RULES=['target','dir','rule','pen','grace','cd','tMin','tSec','sound','winSound'];
 function migrateSp(){ // alte Profile enthielten auch Regeln: als Spiel übernehmen, damit nichts verloren geht
   let ch=false;for(const p of Object.values(PR)){if(p.target==null||p.spMig)continue;
     if(!Object.values(SP).some(x=>x.name.toLowerCase()===p.name.toLowerCase())){const id='sp_'+newId();SP[id]={kind:'spiel',id,name:p.name,target:p.target,dir:p.dir,rule:p.rule,pen:p.pen||0,tMin:p.tMin??1,tSec:p.tSec??0,sound:p.sound||'klassik-3',winSound:p.winSound||'party-7',savedAt:Date.now()};saveSpDb(SP[id])}
