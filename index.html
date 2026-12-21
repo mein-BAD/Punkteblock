@@ -217,7 +217,8 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   <main>
     <div id="winBox"></div>
     <div class="card" style="padding:8px 8px 0">
-      <div class="row" style="padding:6px 8px"><strong id="ruleLine"></strong><span class="sp"></span><span class="hint" style="margin:0">Name antippen: Timer · Zahl antippen: korrigieren · leeres Feld = 0</span></div>
+      <div class="row" style="padding:6px 8px;flex-wrap:nowrap;align-items:flex-start"><strong id="ruleLine" style="flex:1"></strong><button class="qm" id="gHelp" aria-label="Hinweise zur Bedienung" aria-expanded="false">?</button></div>
+      <p class="hint" id="gHint" hidden style="margin:0 8px 6px">Name antippen: Timer starten. Zahl in der Tabelle antippen: korrigieren. Leeres Feld zählt als 0. Mit den Pfeilen über der Tastatur springst du zum nächsten Feld.</p>
       <div class="scroll"><table id="tbl"></table></div>
       <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo" class="red">Letzte Runde löschen</button><button class="go" id="addRound">Runde eintragen</button></div>
     </div>
@@ -227,7 +228,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (17)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (18)</p>
   </main>
 </div>
 
@@ -366,7 +367,15 @@ function renderGame(){
 $('tbl').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
 $('tbl').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
 const mark=i=>document.querySelectorAll('thead th').forEach((th,k)=>th.classList.toggle('f',k-1===i));
-$('tbl').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null){mark(+i);selAll(e)}});
+$('tbl').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null){mark(+i);selAll(e);keepVisible()}});
+// Eingabezeile und Summe über der Tastatur halten
+function keepVisible(){clearTimeout(keepVisible.t);keepVisible.t=setTimeout(()=>{
+  const sum=document.querySelector('#tbl tr.sum'),row=document.querySelector('#tbl tr.inrow');if(!sum||!row)return;
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight,top=($('timer').closest('.top')||{}).getBoundingClientRect?.().bottom||0;
+  const want=sum.getBoundingClientRect().bottom-(h-8);const room=row.getBoundingClientRect().top-top-8;
+  const d=Math.min(want,room);if(d>0)window.scrollBy({top:d,behavior:'smooth'})},350)}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.e!=null)keepVisible()});
+$('gHelp').onclick=()=>{const h=$('gHint');h.hidden=!h.hidden;$('gHelp').setAttribute('aria-expanded',String(!h.hidden))};
 $('tbl').addEventListener('focusout',()=>mark(-1));
 let showAll=false;
 $('addRound').onclick=()=>{
@@ -572,8 +581,8 @@ $('tRestart').onclick=()=>{if(T.p!=null)startT(T.p)};
 $('tStop').onclick=stopT;
 $('timer').addEventListener('click',e=>{if(T.alarm&&!e.target.closest('input,button'))stopT()});
 $('tNext').onclick=()=>startT(T.p==null?0:(T.p+1)%S.players.length);
-$('gMin').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tMin=clamp(v,99);save();if(T.p==null)renderTimer();if(v.length===2)$('gSec').focus()};
-$('gSec').oninput=e=>{let v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tSec=clamp(v,59);save();if(T.p==null)renderTimer();if(v.length===2)confirmTime()};
+$('gMin').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tMin=clamp(v,99);save();if(T.p==null)renderTimer();};
+$('gSec').oninput=e=>{let v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tSec=clamp(v,59);save();if(T.p==null)renderTimer();};
 function confirmTime(){$('gMin').value=S.tMin;$('gSec').value=S.tSec;document.activeElement&&document.activeElement.blur()}
 $('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('gSec').focus()}});
 $('gSec').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmTime()}});
