@@ -242,7 +242,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (20)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (21)</p>
   </main>
 </div>
 
@@ -391,7 +391,9 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='gMin'||t.id=
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!padField())padClose()},0));
 $('pad').addEventListener('pointerdown',e=>e.preventDefault()); // Fokus bleibt im Feld
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=padField();if(!f)return;const k=b.dataset.k;
-  if(k==='ok'){if(f.id==='dVal'){padClose();$('dOk').click();return}if(f.id==='gSec'||f.id==='gMin')confirmTime();else f.blur();padClose();return}
+  if(k==='ok'){if(f.id==='dVal'){padClose();$('dOk').click();return}if(f.id==='gSec'||f.id==='gMin'){confirmTime();padClose();return}f.blur();padClose();
+    const enter=()=>{$('addRound').click();setTimeout(()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.e!=null)a.blur();padClose()},0)};
+    if([...document.querySelectorAll('#tbl input[data-e]')].every(x=>!x.value.trim()))ask('Alle Felder sind leer. Runde mit lauter Nullen eintragen?','Eintragen',enter);else enter();return}
   if(k==='l'||k==='r'){const g=padGroup(f),i=g.indexOf(f),n=g[i+(k==='r'?1:-1)];if(n)n.focus({preventScroll:true});return}
   const max=f.id==='gMin'||f.id==='gSec'?2:5;
   if(k==='bs')f.value=f.dataset.fresh?'':f.value.slice(0,-1);else f.value=(f.dataset.fresh?'':f.value)+k;
