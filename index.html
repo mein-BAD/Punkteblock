@@ -148,15 +148,15 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   </div></div>
   <main>
     <div class="win" id="pausedBox" hidden><h2 style="font-size:22px">Spiel läuft weiter</h2>
-      <p style="margin:6px 0 10px">Namen, Ziel und Regeln kannst du ändern, die Punkte bleiben erhalten. Spieler hinzufügen, entfernen oder ein Spieler-Profil laden geht nur mit einem neuen Spiel.</p>
+      <p style="margin:6px 0 10px">Namen, Ziel und Regeln kannst du ändern, die Punkte bleiben erhalten. Spieler hinzufügen, entfernen oder ein Profil laden geht nur mit einem neuen Spiel.</p>
       <button class="pri" id="backGame" style="width:100%">Zurück zum Spiel</button></div>
-    <div class="card" id="prosCard">
-      <h2 style="font-size:22px">Spieler-Profile</h2>
-      <div class="pros" id="pros" style="margin-top:12px"></div>
-    </div>
     <div class="card" id="spCard">
       <h2 style="font-size:22px">Spiele</h2>
       <div class="pros" id="sps" style="margin-top:12px"></div>
+    </div>
+    <div class="card" id="prosCard">
+      <h2 style="font-size:22px">Profile</h2>
+      <div class="pros" id="pros" style="margin-top:12px"></div>
     </div>
     <div class="card">
       <h2 style="font-size:22px">Spieler</h2>
@@ -186,11 +186,11 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <p class="hint" id="penHint"></p>
     </div>
     <div class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="font-size:20px;margin:0;flex:1">Speichern (optional)</h2><button class="qm" id="pHelp" aria-label="Was sind Profile und Spiele?" aria-expanded="false">?</button></div>
-      <p class="hint" id="pHint" hidden>Ein <b>Spieler-Profil</b> merkt sich nur die Spieler, z. B. „Familie“. Ein <b>Spiel</b> merkt sich nur die Regeln: Ziel, Zählrichtung, wer gewinnt, Strafpunkte, Zeit und Musik, z. B. „Rommé“. Beides erscheint oben als Knöpfe und lässt sich frei kombinieren. Das ✕ löscht einen Eintrag.</p>
-      <label class="f" for="pName">Spieler als Profil speichern</label>
-      <div class="row" style="flex-wrap:nowrap"><input id="pName" maxlength="30" placeholder="z. B. Familie"><button id="pSave" style="flex:none">Speichern</button></div>
+      <p class="hint" id="pHint" hidden>Ein <b>Profil</b> merkt sich nur die Spieler, z. B. „Familie“. Ein <b>Spiel</b> merkt sich nur die Regeln: Ziel, Zählrichtung, wer gewinnt, Strafpunkte, Zeit und Musik, z. B. „Rommé“. Beides erscheint oben als Knöpfe: Spiel antippen, Profil antippen, und mit zwei Klicks ist alles eingestellt. Das ✕ löscht einen Eintrag.</p>
       <label class="f" for="sName">Regeln als Spiel speichern</label>
       <div class="row" style="flex-wrap:nowrap"><input id="sName" maxlength="30" placeholder="z. B. Rommé"><button id="sSave" style="flex:none">Speichern</button></div>
+      <label class="f" for="pName">Spieler als Profil speichern</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="pName" maxlength="30" placeholder="z. B. Familie"><button id="pSave" style="flex:none">Speichern</button></div>
       <p class="hint" id="pMsg"></p></div>
     <div class="row"><button id="toArch2">Spielarchiv</button><span class="sp"></span><button class="pri" id="start" style="min-width:200px">Spiel starten</button></div>
     <p class="hint" id="setupErr" style="color:var(--red);text-align:right"></p>
@@ -644,17 +644,17 @@ async function loadPros(){const db=await getDb();if(!db)return;
     setLocalP();migrateSp();setLocalS();if(S.phase==='setup')renderPros()}catch(e){}}
 $('pros').addEventListener('click',e=>{
   const l=e.target.dataset.pl,d=e.target.dataset.pd;
-  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Spieler-Profil „${p.name}“ geladen.`}
+  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
   if(d){const p=PR[d];ask(`Profil „${p.name}“ löschen? Gespeicherte Spiele bleiben im Archiv.`,'Löschen',async()=>{delete PR[d];setLocalP();if(S.profileId===d){S.profileId=null;S.profileName='';save()}
     renderSetup();const db=await getDb();if(db){try{await db.doc('profiles/'+d).delete()}catch(e){}}})}
 });
 $('pSave').onclick=async()=>{
-  const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Namen für das Spieler-Profil eingeben.';return}
+  const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Namen für das Profil eingeben.';return}
   const ex=Object.values(PR).find(p=>p.name.toLowerCase()===name.toLowerCase());
   const id=ex?ex.id:newId();
   const p={...(ex||{}),id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),savedAt:Date.now()};
   PR[id]=p;setLocalP();S.profileId=id;S.profileName=name;save();renderSetup();
-  $('pMsg').textContent=ex?`Spieler-Profil „${name}“ aktualisiert.`:`Spieler-Profil „${name}“ gespeichert.`;
+  $('pMsg').textContent=ex?`Profil „${name}“ aktualisiert.`:`Profil „${name}“ gespeichert.`;
   const db=await getDb();if(db){try{await db.doc('profiles/'+id).set({...p,players:JSON.stringify(p.players)})}catch(e){}}
 };
 
