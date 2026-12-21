@@ -200,7 +200,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (8)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (9)</p>
     <div class="ann">
       <strong>Annahmen in dieser ersten Version</strong>, bitte prüfen:
       <ul style="margin:6px 0 0;padding-left:18px">
@@ -209,6 +209,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <li>Erreichen mehrere Spieler das Ziel in derselben Runde, zählt der mit dem größten Überschuss als „zuerst“.</li>
         <li>Bei „verliert“ ist Sieger, wer am weitesten vom Ziel entfernt ist.</li>
         <li>Nach Spielende bleibt die Tabelle korrigierbar, neue Runden sind gesperrt.</li>
+        <li>Musik: gemeinfreie Aufnahmen von FreePD.com (Kevin MacLeod u. a.), je 30 Sekunden.</li>
         <li>Signalton: Noten-Symbol oben neben der Zeit oder auf der Startseite unter „Timer pro Zug“.</li>
         <li>Jedes Spiel wird nach jeder Runde automatisch im Spielarchiv gespeichert, mit Datum und Ergebnis.</li>
       </ul>
@@ -235,7 +236,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
-const fresh=()=>({sound:'ode',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({sound:'rock-2',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -388,24 +389,46 @@ let ac=null;
 const dur=()=>Math.max(1,S.tMin*60+S.tSec)*1000;
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
-  if(isOwn(S.sound)&&!customEl._u){setOwn(S.sound);try{customEl.muted=true;customEl.play().then(()=>{customEl.pause();customEl.currentTime=0;customEl.muted=false;customEl._u=1}).catch(()=>{customEl.muted=false})}catch(e){}}}
+  if(isAudio(S.sound)&&!customEl._u){setSrc(S.sound);try{customEl.muted=true;customEl.play().then(()=>{customEl.pause();customEl.currentTime=0;customEl.muted=false;customEl._u=1}).catch(()=>{customEl.muted=false})}catch(e){}}}
 /* Signaltöne: [Frequenz, Start (s), Dauer (s)] */
 const N=n=>440*2**((n-69)/12);
 // Musikstücke (gemeinfrei, Komponisten vor über 100 Jahren gestorben): [MIDI-Note, Schläge]
 const MUS=(name,beat,inst,notes)=>{let t=0;const seq=notes.map(([n,b])=>{const x=[n?N(n):0,t,b*beat];t+=b*beat;return x}).filter(x=>x[0]);return{name,inst,seq,len:t}};
 const MEL={
-  ode:MUS('Ode an die Freude (Beethoven)',.3,'piano',[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2]]),
-  elise:MUS('Für Elise (Beethoven)',.17,'piano',[[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3],[60,1],[64,1],[69,1],[71,3],[64,1],[68,1],[71,1],[72,3]]),
-  berg:MUS('Halle des Bergkönigs (Grieg)',.2,'piano',[[59,1],[61,1],[62,1],[64,1],[66,1],[62,1],[66,2],[65,1],[61,1],[65,2],[64,1],[60,1],[64,2],[59,1],[61,1],[62,1],[64,1],[66,1],[62,1],[66,1],[71,1],[69,1],[66,1],[62,1],[66,1],[69,4]]),
-  nacht:MUS('Kleine Nachtmusik (Mozart)',.24,'piano',[[67,1],[0,.5],[62,.5],[67,1],[0,.5],[62,.5],[67,.5],[62,.5],[67,.5],[71,.5],[74,2],[72,1],[0,.5],[69,.5],[72,1],[0,.5],[69,.5],[72,.5],[69,.5],[66,.5],[69,.5],[62,2]]),
-  wiegen:MUS('Wiegenlied, Spieluhr (Brahms)',.32,'box',[[64,.5],[64,.5],[67,2],[64,.5],[64,.5],[67,2],[64,.5],[67,.5],[72,1],[71,1.5],[69,.5],[69,1],[67,1],[62,.5],[64,.5],[65,1],[62,1],[62,.5],[64,.5],[65,2]]),
-  marsch:MUS('Radetzky-Marsch (Strauss)',.16,'piano',[[67,1],[67,1],[67,1],[67,1],[72,2],[76,2],[79,3],[76,1],[72,2],[67,2],[69,1],[71,1],[72,1],[74,1],[76,2],[74,2],[72,4]]),
-  klassik:{name:'Piepton (kurz)',inst:'square',seq:[[880,0,.28],[880,.35,.28],[1320,.7,.4]],len:1.1},
-  alarm:{name:'Wecker (laut)',inst:'square',seq:Array.from({length:12},(_,k)=>[k%2?1047:1319,k*.12+Math.floor(k/4)*.25,.1]),len:2.2}
+  'rock-1':{name:'Quick Metal Riff 1',grp:'Rock',file:'musik/rock-1.mp3'},
+  'rock-2':{name:'Hit n Smash',grp:'Rock',file:'musik/rock-2.mp3'},
+  'rock-3':{name:'Uberpunch',grp:'Rock',file:'musik/rock-3.mp3'},
+  'rock-4':{name:'Rush',grp:'Rock',file:'musik/rock-4.mp3'},
+  'rock-5':{name:'Bar Brawl',grp:'Rock',file:'musik/rock-5.mp3'},
+  'rock-6':{name:'Burning Trapezoid of Fire',grp:'Rock',file:'musik/rock-6.mp3'},
+  'rock-7':{name:'Take the Ride',grp:'Rock',file:'musik/rock-7.mp3'},
+  'party-1':{name:'Bavarian Seascape',grp:'Party und Stimmung',file:'musik/party-1.mp3'},
+  'party-2':{name:'Drunken Party',grp:'Party und Stimmung',file:'musik/party-2.mp3'},
+  'party-3':{name:'Dancing at the Inn',grp:'Party und Stimmung',file:'musik/party-3.mp3'},
+  'party-4':{name:'Village Tarantella',grp:'Party und Stimmung',file:'musik/party-4.mp3'},
+  'party-5':{name:'Baltic Levity',grp:'Party und Stimmung',file:'musik/party-5.mp3'},
+  'party-6':{name:'Pina Colada',grp:'Party und Stimmung',file:'musik/party-6.mp3'},
+  'party-7':{name:'Celebration',grp:'Party und Stimmung',file:'musik/party-7.mp3'},
+  'klassik-1':{name:'Brandenburg Concerto III, Allegro I',grp:'Klassik und Piano',file:'musik/klassik-1.mp3'},
+  'klassik-2':{name:'The Celebrated Minuet',grp:'Klassik und Piano',file:'musik/klassik-2.mp3'},
+  'klassik-3':{name:'The Entertainer',grp:'Klassik und Piano',file:'musik/klassik-3.mp3'},
+  'klassik-4':{name:'Maple Leaf Rag',grp:'Klassik und Piano',file:'musik/klassik-4.mp3'},
+  'klassik-5':{name:'Dance of the Tuba Plum Fairy',grp:'Klassik und Piano',file:'musik/klassik-5.mp3'},
+  'klassik-6':{name:'Lovely Piano Song',grp:'Klassik und Piano',file:'musik/klassik-6.mp3'},
+  'klassik-7':{name:'Isolation Waltz',grp:'Klassik und Piano',file:'musik/klassik-7.mp3'},
+  piep:{name:'Piepton (kurz)',grp:'Signaltöne',inst:'square',seq:[[880,0,.28],[880,.35,.28],[1320,.7,.4]],len:1.1},
+  alarm:{name:'Wecker (laut)',grp:'Signaltöne',inst:'square',seq:Array.from({length:12},(_,k)=>[k%2?1047:1319,k*.12+Math.floor(k/4)*.25,.1]),len:2.2}
 };
 let OWN=[];const customEl=new Audio();customEl.preload='auto';
+const DEF_SND='rock-2';
 const isOwn=k=>typeof k==='string'&&k.startsWith('eigen:');
 const ownOf=k=>OWN.find(o=>'eigen:'+o.id===k);
+const FILES={};
+function loadFile(k){const m=MEL[k];if(!m||!m.file)return Promise.resolve(null);
+  return FILES[k]||(FILES[k]=fetch(m.file).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete FILES[k];return null}))}
+const isAudio=k=>isOwn(k)||!!(MEL[k]&&MEL[k].file);
+async function setSrc(k){let u=null;if(isOwn(k)){const o=ownOf(k);u=o&&o.url}else u=await loadFile(k);
+  if(u&&customEl._k!==k){customEl.src=u;customEl._k=k}return u}
 function setOwn(k){const o=ownOf(k);if(o&&customEl._k!==k){customEl.src=o.url;customEl._k=k}return o}
 const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('punkteblock',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const idbSet=async(k,v)=>{const d=await IDB();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
@@ -415,19 +438,21 @@ async function loadCustom(){try{let L=await idbGet('customSounds');
     OWN.forEach(o=>URL.revokeObjectURL(o.url));OWN=L.map(o=>({...o,url:URL.createObjectURL(o.blob)}));}catch(e){}renderSnd()}
 const saveOwn=()=>idbSet('customSounds',OWN.map(({id,name,blob})=>({id,name,blob})));
 function renderSnd(){
-  const opts=Object.entries(MEL).map(([k,m])=>[k,m.name]);OWN.forEach(o=>opts.push(['eigen:'+o.id,'Eigene Musik: '+o.name]));
-  if(isOwn(S.sound)?!ownOf(S.sound):!MEL[S.sound])S.sound='ode';
-  $('snd').innerHTML=opts.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$('snd').value=S.sound||'ode';
+  const G={};for(const [k,m] of Object.entries(MEL))(G[m.grp]=G[m.grp]||[]).push([k,m.name]);
+  if(OWN.length)G['Eigene Musik']=OWN.map(o=>['eigen:'+o.id,o.name]);
+  if(isOwn(S.sound)?!ownOf(S.sound):!MEL[S.sound])S.sound=DEF_SND;
+  $('snd').innerHTML=Object.entries(G).map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');$('snd').value=S.sound;
+  if(MEL[S.sound]&&MEL[S.sound].file)loadFile(S.sound);
   $('sndName').textContent=OWN.length?'':'Musik oder Videos vom Gerät (bei Videos zählt der Ton der ersten Minute). Alles bleibt nur auf diesem Gerät.';
   $('ownList').innerHTML=OWN.map(o=>`<div class="p"><button data-op="${esc(o.id)}">${esc(o.name)}</button><button class="x" data-od="${esc(o.id)}" aria-label="${esc(o.name)} entfernen">✕</button></div>`).join('');
 }
-let curOut=null;
-function stopSound(){try{if(curOut){curOut.gain.setTargetAtTime(0,ac.currentTime,.03);const o=curOut;setTimeout(()=>o.disconnect(),200)}}catch(e){}curOut=null;
+let curOut=null,playTok=null;
+function stopSound(){playTok=null;try{if(curOut){curOut.gain.setTargetAtTime(0,ac.currentTime,.03);const o=curOut;setTimeout(()=>o.disconnect(),200)}}catch(e){}curOut=null;
   if(customEl){try{customEl.pause();customEl.currentTime=0}catch(e){}}}
 function playMel(k){ // spielt einmal, gibt die Dauer in Sekunden zurück
   stopSound();
-  if(isOwn(k)){if(!setOwn(k))return 1;try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}return isFinite(customEl.duration)?customEl.duration:5}
-  const m=MEL[k]||MEL.ode;
+  if(isAudio(k)){const tok=playTok=Symbol();setSrc(k).then(u=>{if(!u||tok!==playTok)return;try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}});return isFinite(customEl.duration)&&customEl._k===k?customEl.duration:30}
+  const m=MEL[k]||MEL.piep;
   try{if(!ac)return m.len;const t0=ac.currentTime+.05;const out=ac.createGain();out.gain.value=1;out.connect(ac.destination);curOut=out;
     const voice=(type,f,st,du,v,dec)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
       g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(v,t0+st+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+st+dec);
@@ -442,7 +467,7 @@ function playMel(k){ // spielt einmal, gibt die Dauer in Sekunden zurück
 }
 let loopT=null,loopEnd=0;
 function beep(){loopEnd=Date.now()+5*60*1000;
-  if(isOwn(S.sound)&&setOwn(S.sound)){stopSound();customEl.loop=true;try{customEl.play().catch(()=>{})}catch(e){}}
+  if(isAudio(S.sound)){stopSound();customEl.loop=true;const tok=playTok=Symbol();setSrc(S.sound).then(u=>{if(!u||tok!==playTok||!T.alarm)return;try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}})}
   else (function rep(){if(!T.alarm||Date.now()>loopEnd)return stopAlarm();const d=playMel(S.sound);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}loopT=setTimeout(rep,(d+1.2)*1000)})();
 }
 function stopAlarm(){clearTimeout(loopT);loopT=null;customEl.loop=false;stopSound()}
@@ -452,10 +477,10 @@ $('ownList').addEventListener('click',e=>{const pl=e.target.dataset.op,d=e.targe
 });
 $('snd').onchange=e=>{S.sound=e.target.value;save();unlockAudio();playMel(S.sound)};
 $('tSnd').onclick=()=>{
-  const opts=[...$('snd').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`).join('');
+  const opts=$('snd').innerHTML;
   ovb.innerHTML=`<h2 style="font-size:20px">Signalton</h2><div class="row" style="margin-top:12px;flex-wrap:nowrap"><select id="dSnd" class="sel">${opts}</select><button id="dTest" style="flex:none">Anhören</button></div>
   <p class="hint">Eigene Musik hinzufügen: auf der Startseite unter „Timer pro Zug“.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" id="dOk">Fertig</button></div>`;
-  ov.classList.add('open');$('dSnd').value=S.sound||'ode';
+  ov.classList.add('open');$('dSnd').value=S.sound;
   $('dSnd').onchange=e=>{S.sound=e.target.value;save();$('snd').value=S.sound;unlockAudio();playMel(S.sound)};
   $('dTest').onclick=()=>{unlockAudio();playMel($('dSnd').value)};
   $('dOk').onclick=()=>{stopSound();close()};

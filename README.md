@@ -9,3 +9,5 @@ Punkteblock mit Timer für Kartenspiele. Als Web-App (PWA) auf Handy und Tablet 
 - Alle Daten bleiben auf dem jeweiligen Gerät
 
 Installieren: Seite im Handy-Browser öffnen, dann "Zum Startbildschirm" (iPhone: Teilen-Symbol, Android: Menü).
+
+Musik: siehe [MUSIK-LIZENZEN.md](MUSIK-LIZENZEN.md) (alle Stücke gemeinfrei, CC0).
