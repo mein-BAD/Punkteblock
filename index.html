@@ -73,6 +73,9 @@ tfoot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var
 tfoot td:first-child{font-size:14px;color:var(--ink)}
 .neg{color:var(--red)}
 .lead{background:light-dark(#fff3cf,#3a3412)}
+.wn{background:light-dark(#fff3cf,#3a3412);font-weight:800}
+.ls,.ls .goal{color:var(--red)!important;font-weight:800}
+.flag{font-size:1.1em;margin-left:4px}
 .lead .goal{color:light-dark(#7a5a00,var(--gold));font-weight:600}
 .goal{font-size:12px;color:var(--mute);font-weight:500;display:block}
 /* entry */
@@ -164,9 +167,14 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 </div>
 
 <div hidden id="sndHome"><div id="sndBox">
-  <div class="row" style="flex-wrap:nowrap"><select id="snd" class="sel" aria-label="Signalton"></select>
+  <label class="f" for="snd" style="margin-top:0">Ton, wenn die Zeit abläuft</label>
+  <div class="row" style="flex-wrap:nowrap"><select id="snd" class="sel" aria-label="Timer-Ton"></select>
     <button id="sndPlay" style="flex:none;width:48px;padding:0" aria-label="Abspielen" title="Abspielen"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <button id="sndStop" style="flex:none;width:48px;padding:0" aria-label="Stoppen" title="Stoppen"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
+  <label class="f" for="wsnd">Siegesmusik bei Spielende</label>
+  <div class="row" style="flex-wrap:nowrap"><select id="wsnd" class="sel" aria-label="Siegesmusik"></select>
+    <button id="wPlay" style="flex:none;width:48px;padding:0" aria-label="Siegesmusik abspielen" title="Abspielen"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button id="wStop" style="flex:none;width:48px;padding:0" aria-label="Stoppen" title="Stoppen"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
   <div class="row" style="margin-top:10px"><label class="btnf">Eigene Musik hinzufügen<input type="file" id="sndFile" accept="audio/*,video/*" multiple hidden></label><span class="hint" id="sndName" style="margin:0"></span></div>
   <div class="pros" id="ownList" style="margin-top:8px"></div>
 </div><input id="sMin" type="number"><input id="sSec" type="number"></div>
@@ -202,7 +210,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (11)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (12)</p>
   </main>
 </div>
 
@@ -225,7 +233,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
-const fresh=()=>({sound:'klassik-3',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -306,24 +314,20 @@ function renderGame(){
   // leader: closest to goal (win) / farthest (lose)
   const dist=tot.map(v=>S.dir==='up'?S.target-v:v);
   const best=S.rule==='win'?Math.min(...dist):Math.max(...dist);
-  const head=`<thead><tr><th>Nr.</th>${S.players.map((n,i)=>`<th><button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}</button></th>`).join('')}</tr></thead>`;
-  const sum=`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${S.rounds.length&&dist[i]===best?'lead':''} ${v<0?'neg':''}">${v}<span class="goal">${S.rounds.length&&dist[i]===best?'führt<br>':''}${S.dir==='up'?(S.target-v>0?'noch '+(S.target-v):'Ziel erreicht'):(v>0?'noch '+v:'Ziel erreicht')}</span></td>`).join('')}</tr>`;
+  let W=[],L=[];
+  if(res){const dd=res.d.map(v=>S.dir==='up'?S.target-v:v);const others=dd.map((v,i)=>i).filter(i=>!res.first.includes(i));
+    const far=others.length?(()=>{const mx=Math.max(...others.map(i=>dd[i]));return others.filter(i=>dd[i]===mx)})():[];
+    if(S.rule==='win'){W=res.first;L=far}else{L=res.first;W=far}}
+  const FLAG='<span class="flag" aria-label="Sieger">🏁</span>';
+  const head=`<thead><tr><th>Nr.</th>${S.players.map((n,i)=>`<th><button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}${W.includes(i)?FLAG:''}</button></th>`).join('')}</tr></thead>`;
+  const sum=res?`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${W.includes(i)?'wn':''} ${L.includes(i)?'ls':''}">${W.includes(i)?FLAG+' ':''}${v}<span class="goal">${W.includes(i)?'Sieger':L.includes(i)?'verloren':''}</span></td>`).join('')}</tr>`
+   :`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${S.rounds.length&&dist[i]===best?'lead':''} ${v<0?'neg':''}">${v}<span class="goal">${S.rounds.length&&dist[i]===best?'führt<br>':''}${S.dir==='up'?(S.target-v>0?'noch '+(S.target-v):'Ziel erreicht'):(v>0?'noch '+v:'Ziel erreicht')}</span></td>`).join('')}</tr>`;
   const from=showAll?0:Math.max(0,S.rounds.length-2);
   const more=from>0?`<tr class="more" id="moreRow"><td colspan="${S.players.length+1}">${from} ältere ${from===1?'Runde':'Runden'} ausgeblendet, antippen zum Anzeigen</td></tr>`:(showAll&&S.rounds.length>2?`<tr class="more" id="moreRow"><td colspan="${S.players.length+1}">Ältere Runden wieder ausblenden</td></tr>`:'');
   const rows=S.rounds.slice(from).map((r,k)=>{const ri=from+k;return`<tr><td>${ri+1}</td>${r.map((v,i)=>`<td class="c ${v<0?'neg':''}" data-r="${ri}" data-p="${i}">${v}</td>`).join('')}</tr>`}).join('');
   const inp=res?'':`<tr class="inrow"><td>${S.rounds.length+1}</td>${S.players.map((n,i)=>`<td><input id="e${i}" data-e="${i}" type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off" aria-label="Punkte ${esc(n)} Runde ${S.rounds.length+1}" value="${esc(S.draft[i]??'')}" placeholder="0" enterkeyhint="${i===S.players.length-1?'done':'next'}"></td>`).join('')}</tr>`;
   $('tbl').innerHTML=head+`<tbody>${more}${rows}${inp}${sum}</tbody>`;
-  // winner box
-  if(res){
-    const names=res.first.map(i=>S.players[i]).join(' und ');
-    let txt=`${names} ${res.first.length>1?'erreichen':'erreicht'} das Ziel zuerst (Runde ${res.round}) und ${S.rule==='win'?(res.first.length>1?'gewinnen':'gewinnt'):(res.first.length>1?'verlieren':'verliert')}.`;
-    let sub='';
-    if(S.rule==='lose'){
-      const dd=res.d.map(v=>S.dir==='up'?S.target-v:v);const others=dd.map((v,i)=>i).filter(i=>!res.first.includes(i));
-      if(others.length){const mx=Math.max(...others.map(i=>dd[i]));sub=`Sieger: ${others.filter(i=>dd[i]===mx).map(i=>esc(S.players[i])).join(' und ')}, am weitesten vom Ziel entfernt.`}
-    }
-    $('winBox').innerHTML=`<div class="win"><h2>Spielende</h2><p style="margin:8px 0 0;font-size:18px">${esc(txt)}</p>${sub?`<p style="margin:4px 0 0">${sub}</p>`:''}</div>`;
-  }else $('winBox').innerHTML='';
+  $('winBox').innerHTML='';
   archiveSoon(res);
   // entry
   $('entryCard').hidden=!!res;
@@ -340,6 +344,7 @@ $('addRound').onclick=()=>{
   if(result())return;
   const r=S.players.map((_,i)=>parseInt(S.draft[i])||0);
   S.rounds.push(r);S.draft=[];save();renderGame();const f=$('e0');if(f)f.focus({preventScroll:true});
+  if(result()){stopT();if(S.winSound){unlockAudio();playMel(S.winSound)}}
 };
 $('undo').onclick=()=>ask(`Runde ${S.rounds.length} wirklich löschen?`,'Löschen',()=>{S.rounds.pop();save();renderGame()});
 $('tbl').addEventListener('click',e=>{
@@ -432,6 +437,8 @@ function renderSnd(){
   if(OWN.length)G['Eigene Musik']=OWN.map(o=>['eigen:'+o.id,o.name]);
   if(isOwn(S.sound)?!ownOf(S.sound):!MEL[S.sound])S.sound=DEF_SND;
   $('snd').innerHTML=Object.entries(G).map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');$('snd').value=S.sound;
+  if(S.winSound===undefined)S.winSound='party-7';if(S.winSound&&(isOwn(S.winSound)?!ownOf(S.winSound):!MEL[S.winSound]))S.winSound='party-7';
+  $('wsnd').innerHTML='<option value="">Keine Musik</option>'+$('snd').innerHTML;$('wsnd').value=S.winSound;
   if(MEL[S.sound]&&MEL[S.sound].file)loadFile(S.sound);
   $('sndName').textContent=OWN.length?'':'Musik oder Videos vom Gerät (bei Videos zählt der Ton der ersten Minute). Alles bleibt nur auf diesem Gerät.';
   $('ownList').innerHTML=OWN.map(o=>`<div class="p"><button data-op="${esc(o.id)}">${esc(o.name)}</button><button class="x" data-od="${esc(o.id)}" aria-label="${esc(o.name)} entfernen">✕</button></div>`).join('');
@@ -467,12 +474,15 @@ $('ownList').addEventListener('click',e=>{const pl=e.target.dataset.op,d=e.targe
 });
 $('snd').onchange=e=>{S.sound=e.target.value;save();unlockAudio();playMel(S.sound)};
 $('tSnd').onclick=()=>{
-  ovb.innerHTML=`<h2 style="font-size:20px">Signalton</h2><div id="dSlot" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" id="dOk">Fertig</button></div>`;
-  $('dSlot').appendChild($('sndBox'));$('snd').value=S.sound;ov.classList.add('open');
+  ovb.innerHTML=`<h2 style="font-size:20px">Musik</h2><div id="dSlot" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" id="dOk">Fertig</button></div>`;
+  $('dSlot').appendChild($('sndBox'));$('snd').value=S.sound;$('wsnd').value=S.winSound||'';ov.classList.add('open');
   $('dOk').onclick=close;
 };
 $('sndPlay').onclick=()=>{unlockAudio();playMel($('snd').value)};
 $('sndStop').onclick=()=>stopSound();
+$('wsnd').onchange=e=>{S.winSound=e.target.value;save();unlockAudio();if(S.winSound)playMel(S.winSound);else stopSound()};
+$('wPlay').onclick=()=>{unlockAudio();if($('wsnd').value)playMel($('wsnd').value)};
+$('wStop').onclick=()=>stopSound();
 $('pHelp').onclick=()=>{const h=$('pHint');h.hidden=!h.hidden;$('pHelp').setAttribute('aria-expanded',String(!h.hidden))};
 // Ton aus Video oder großer Datei herauslösen: höchstens 60 s, mono, als WAV
 async function toWav(f){
