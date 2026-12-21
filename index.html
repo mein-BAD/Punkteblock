@@ -58,10 +58,6 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
 .tset input{width:64px;text-align:center;background:var(--felt2);border-color:rgba(255,255,255,.25);color:#fff}
 .tctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.chips{display:none;gap:8px;overflow-x:auto;padding:4px 0 2px;margin-top:12px;scrollbar-width:thin}
-.chips button{flex:none;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
-.chips button.on{background:var(--gold);border-color:var(--gold);color:#10231b}
-@media(max-width:700px){.chips{display:flex}}
 /* table */
 .scroll{overflow-x:auto}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
@@ -79,12 +75,14 @@ tfoot td:first-child{font-size:14px;color:var(--ink)}
 .lead .goal{color:light-dark(#7a5a00,var(--gold));font-weight:600}
 .goal{font-size:12px;color:var(--mute);font-weight:500;display:block}
 /* entry */
-.entry{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.entry label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:6px 6px 6px 12px;border:2px solid var(--line);border-radius:12px;cursor:text}
-.entry span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.entry input{text-align:right;font-weight:600}
-.entry label:focus-within{border-color:var(--gold);background:light-dark(#fff3cf,#3a3412)}
-.entry label:focus-within input{outline:none;border-color:var(--gold)}
+.inrow td{padding:6px 3px;border-bottom:0}
+.inrow input{text-align:center;font-weight:600;padding:0 4px;min-width:52px;border-width:2px}
+.inrow input:focus{outline:none;border-color:var(--gold);background:light-dark(#fff3cf,#3a3412)}
+.inrow td:first-child{font-weight:700;color:var(--ink)}
+tr.sum td{font-weight:700;font-size:20px;border-bottom:2px solid var(--ink)}
+tr.sum td:first-child{font-size:22px;color:var(--ink)}
+tr.more td{color:var(--mute);font-size:13px;cursor:pointer;text-align:left}
+thead th button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:64px}
 th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 .win{background:var(--gold);color:#10231b;border-radius:16px;padding:16px;margin-bottom:16px}
 .win h2{font-size:clamp(24px,6vw,36px)}
@@ -92,6 +90,8 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 .ov.open{display:flex}
 .ov .card{width:min(420px,100%);margin:0}
 [hidden]{display:none!important}
+.sel{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;flex:1}
+.btnf{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;cursor:pointer}
 .pros{display:flex;flex-wrap:wrap;gap:8px}
 .pros .p{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pros .p button{border:0;border-radius:0}
@@ -112,7 +112,6 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 @media(max-width:600px){th,td{padding:8px 3px}th:first-child,td:first-child{font-size:12px}thead th button{padding:0 4px;font-size:14px;min-height:36px}tfoot td{font-size:18px}.goal{font-size:11px;white-space:normal;line-height:1.25}.tctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.tctl button{padding:0 4px;font-size:14px;min-height:40px}
 #game .top{position:sticky;top:0;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.25)}#game .top .in{padding:10px 12px}
 .big{font-size:44px}.tname{font-size:13px}.bar{height:5px;margin-top:4px}.tset input{width:52px;min-height:40px;padding:0 6px}
-.chips{margin-top:8px;gap:6px}.chips button{min-height:40px;padding:0 12px;font-size:14px}
 #ruleLine{font-size:14px}}
 </style>
 </head>
@@ -153,6 +152,9 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <label class="f">Timer pro Zug</label>
       <div class="row"><input id="sMin" type="number" inputmode="numeric" min="0" max="99" style="width:90px"> Min
         <input id="sSec" type="number" inputmode="numeric" min="0" max="59" style="width:90px"> Sek</div>
+      <label class="f" for="snd">Signalton</label>
+      <div class="row" style="flex-wrap:nowrap"><select id="snd" class="sel"></select><button id="sndTest" style="flex:none">Anhören</button></div>
+      <div class="row" style="margin-top:8px"><label class="btnf">Eigene Tondatei wählen<input type="file" id="sndFile" accept="audio/*" hidden></label><span class="hint" id="sndName" style="margin:0"></span></div>
     </div>
     <div class="card"><label class="f" for="pName" style="margin-top:0">Als Profil speichern (optional)</label>
       <div class="row" style="flex-wrap:nowrap"><input id="pName" maxlength="30" placeholder="z. B. Rommé mit Familie"><button id="pSave" style="flex:none">Speichern</button></div>
@@ -166,13 +168,12 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   <div class="top"><div class="in">
     <div class="timer" id="timer">
       <div>
-        <div class="tname" id="tname">Timer: Spielernamen antippen</div>
+        <div class="tname" id="tname">Timer: Namen in der Tabelle antippen</div>
         <div class="big" id="tbig">1:00</div>
         <div class="bar"><i id="tbar"></i></div>
       </div>
       <div class="tset" title="Zeit pro Zug"><input id="gMin" type="number" inputmode="numeric" min="0" max="99" aria-label="Minuten">:<input id="gSec" type="number" inputmode="numeric" min="0" max="59" aria-label="Sekunden"></div>
     </div>
-    <div class="chips" id="chips"></div>
     <div class="tctl">
       <button class="ghost" id="tPause" disabled>Pause</button>
       <button class="ghost" id="tRestart" disabled>Neu</button>
@@ -183,13 +184,9 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   <main>
     <div id="winBox"></div>
     <div class="card" style="padding:8px 8px 0">
-      <div class="row" style="padding:6px 8px"><strong id="ruleLine"></strong><span class="sp"></span><span class="hint" style="margin:0">Zahl antippen zum Korrigieren</span></div>
+      <div class="row" style="padding:6px 8px"><strong id="ruleLine"></strong><span class="sp"></span><span class="hint" style="margin:0">Name antippen: Timer · Zahl antippen: korrigieren · leeres Feld = 0</span></div>
       <div class="scroll"><table id="tbl"></table></div>
-    </div>
-    <div class="card" id="entryCard">
-      <div class="row"><h2 style="font-size:22px" id="entryTitle">Runde 1</h2><span class="sp"></span><span class="hint" style="margin:0">Leeres Feld zählt als 0</span></div>
-      <div class="entry" id="entry" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:12px"><button id="undo">Letzte Runde löschen</button><span class="sp"></span><button class="pri" id="addRound" style="min-width:180px">Runde eintragen</button></div>
+      <div class="row" id="entryCard" style="padding:10px 8px 14px"><button id="undo">Letzte Runde löschen</button><button id="showAll"></button><span class="sp"></span><button class="pri" id="addRound" style="min-width:170px">Runde eintragen</button></div>
     </div>
     <div class="row">
       <button id="newSame">Neues Spiel, gleiche Spieler</button>
@@ -230,7 +227,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
-const fresh=()=>({phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({sound:'klassik',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -239,7 +236,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function renderSetup(){
   $('names').innerHTML=S.players.map((n,i)=>`<div><input id="pn${i}" value="${esc(n)}" placeholder="Spieler ${i+1}" maxlength="20" data-i="${i}"><button data-del="${i}" aria-label="Spieler ${i+1} entfernen" ${S.players.length<=2?'disabled':''}>✕</button></div>`).join('');
   $('addP').disabled=S.players.length>=10;
-  renderPros();
+  renderPros();renderSnd();
   $('target').value=S.target;$('sMin').value=S.tMin;$('sSec').value=S.tSec;
   for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.dir);
   for(const b of $('ruleSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.rule);
@@ -254,6 +251,8 @@ $('dirSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.dir=v;save();renderSe
 $('ruleSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.rule=v;save();renderSetup()}};
 $('sMin').oninput=e=>{S.tMin=clamp(e.target.value,99);save()};
 $('sSec').oninput=e=>{S.tSec=clamp(e.target.value,59);save()};
+const selAll=e=>{const t=e.target;setTimeout(()=>{try{t.select()}catch(x){}},0)};
+for(const id of ['sMin','sSec','gMin','gSec'])document.getElementById(id).addEventListener('focus',selAll);
 const clamp=(v,m)=>Math.min(m,Math.max(0,parseInt(v)||0));
 $('start').onclick=()=>{
   const names=S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`);
@@ -300,9 +299,12 @@ function renderGame(){
   const dist=tot.map(v=>S.dir==='up'?S.target-v:v);
   const best=S.rule==='win'?Math.min(...dist):Math.max(...dist);
   const head=`<thead><tr><th>Nr.</th>${S.players.map((n,i)=>`<th><button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}</button></th>`).join('')}</tr></thead>`;
-  const body=`<tbody>${S.rounds.map((r,ri)=>`<tr><td>${ri+1}</td>${r.map((v,i)=>`<td class="c ${v<0?'neg':''}" data-r="${ri}" data-p="${i}">${v}</td>`).join('')}</tr>`).join('')||`<tr><td></td><td colspan="${S.players.length}" style="color:var(--mute);font-size:14px">Noch keine Runde eingetragen</td></tr>`}</tbody>`;
-  const foot=`<tfoot><tr><td>Gesamt</td>${tot.map((v,i)=>`<td class="${S.rounds.length&&dist[i]===best?'lead':''} ${v<0?'neg':''}">${v}<span class="goal">${S.rounds.length&&dist[i]===best?'führt<br>':''}${S.dir==='up'?(S.target-v>0?'noch '+(S.target-v):'Ziel erreicht'):(v>0?'noch '+v:'Ziel erreicht')}</span></td>`).join('')}</tr></tfoot>`;
-  $('tbl').innerHTML=head+body+foot;
+  const sum=`<tr class="sum"><td title="Gesamt">Σ</td>${tot.map((v,i)=>`<td class="${S.rounds.length&&dist[i]===best?'lead':''} ${v<0?'neg':''}">${v}<span class="goal">${S.rounds.length&&dist[i]===best?'führt<br>':''}${S.dir==='up'?(S.target-v>0?'noch '+(S.target-v):'Ziel erreicht'):(v>0?'noch '+v:'Ziel erreicht')}</span></td>`).join('')}</tr>`;
+  const from=showAll?0:Math.max(0,S.rounds.length-2);
+  const more=from>0?`<tr class="more" id="moreRow"><td colspan="${S.players.length+1}">${from} ältere ${from===1?'Runde':'Runden'} ausgeblendet, antippen zum Anzeigen</td></tr>`:'';
+  const rows=S.rounds.slice(from).map((r,k)=>{const ri=from+k;return`<tr><td>${ri+1}</td>${r.map((v,i)=>`<td class="c ${v<0?'neg':''}" data-r="${ri}" data-p="${i}">${v}</td>`).join('')}</tr>`}).join('');
+  const inp=res?'':`<tr class="inrow"><td>${S.rounds.length+1}</td>${S.players.map((n,i)=>`<td><input id="e${i}" data-e="${i}" type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off" aria-label="Punkte ${esc(n)} Runde ${S.rounds.length+1}" value="${esc(S.draft[i]??'')}" placeholder="0" enterkeyhint="${i===S.players.length-1?'done':'next'}"></td>`).join('')}</tr>`;
+  $('tbl').innerHTML=head+`<tbody>${sum}${more}${rows}${inp}</tbody>`;
   // winner box
   if(res){
     const names=res.first.map(i=>S.players[i]).join(' und ');
@@ -316,26 +318,27 @@ function renderGame(){
   }else $('winBox').innerHTML='';
   archiveSoon(res);
   // entry
-  $('entryCard').hidden=!!res;
-  $('entryTitle').textContent=`Runde ${S.rounds.length+1} eintragen`;
-  $('entry').innerHTML=S.players.map((n,i)=>`<label><span>${esc(n)}</span><input id="e${i}" data-e="${i}" type="text" inputmode="numeric" pattern="-?[0-9]*" value="${esc(S.draft[i]??'')}" placeholder="0" enterkeyhint="${i===S.players.length-1?'done':'next'}"></label>`).join('');
+  $('addRound').hidden=!!res;
   $('undo').disabled=!S.rounds.length;
-  renderChips();
+  $('showAll').hidden=S.rounds.length<=2;$('showAll').textContent=showAll?'Weniger anzeigen':`Alle ${S.rounds.length} Runden`;
 }
-$('entry').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
-$('entry').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
+$('tbl').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
+$('tbl').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
 const mark=i=>document.querySelectorAll('thead th').forEach((th,k)=>th.classList.toggle('f',k-1===i));
-$('entry').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null)mark(+i)});
-$('entry').addEventListener('focusout',()=>mark(-1));
+$('tbl').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null){mark(+i);selAll(e)}});
+$('tbl').addEventListener('focusout',()=>mark(-1));
+let showAll=false;
+$('showAll').onclick=()=>{showAll=!showAll;renderGame()};
 $('addRound').onclick=()=>{
   if(result())return;
   const r=S.players.map((_,i)=>parseInt(S.draft[i])||0);
-  S.rounds.push(r);S.draft=[];save();renderGame();
+  S.rounds.push(r);S.draft=[];save();renderGame();const f=$('e0');if(f)f.focus({preventScroll:true});
 };
 $('undo').onclick=()=>ask(`Runde ${S.rounds.length} wirklich löschen?`,'Löschen',()=>{S.rounds.pop();save();renderGame()});
 $('tbl').addEventListener('click',e=>{
   const t=e.target.closest('[data-t]');if(t){tapPlayer(+t.dataset.t);return}
-  const c=e.target.closest('td.c');if(c)editCell(+c.dataset.r,+c.dataset.p);
+  const c=e.target.closest('td.c');if(c){editCell(+c.dataset.r,+c.dataset.p);return}
+  if(e.target.closest('#moreRow')){showAll=true;renderGame()}
 });
 $('newSame').onclick=()=>ask('Neues Spiel mit denselben Spielern und Regeln starten? Das aktuelle Spiel bleibt im Spielarchiv.','Neues Spiel',()=>{S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();stopT();renderGame()});
 $('toSetup').onclick=()=>ask('Zurück zu Spielern und Regeln? Das aktuelle Spiel bleibt im Spielarchiv.','Zurück',()=>{S.phase='setup';S.rounds=[];S.draft=[];save();stopT();show()});
@@ -367,17 +370,52 @@ const T={p:null,end:0,left:0,run:false,alarm:false,iv:null};
 let ac=null;
 const dur=()=>Math.max(1,S.tMin*60+S.tSec)*1000;
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function beep(){
-  try{if(!ac)return;const t0=ac.currentTime;
-    for(let k=0;k<3;k++){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=k===2?1320:880;
-      g.gain.setValueAtTime(0.0001,t0+k*0.35);g.gain.exponentialRampToValueAtTime(0.4,t0+k*0.35+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+k*0.35+0.28);
-      o.connect(g).connect(ac.destination);o.start(t0+k*0.35);o.stop(t0+k*0.35+0.3)}
-  }catch(e){}
-  try{navigator.vibrate&&navigator.vibrate([300,100,300,100,500])}catch(e){}
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
+  if(S.sound==='eigen'&&customEl&&!customEl._u){try{customEl.muted=true;customEl.play().then(()=>{customEl.pause();customEl.currentTime=0;customEl.muted=false;customEl._u=1}).catch(()=>{customEl.muted=false})}catch(e){}}}
+/* Signaltöne: [Frequenz, Start (s), Dauer (s)] */
+const N=n=>440*2**((n-69)/12);
+const MEL={
+  klassik:{name:'Klassisch (Piepen)',type:'square',v:.35,seq:[[880,0,.28],[880,.35,.28],[1320,.7,.4]]},
+  glocke:{name:'Glocke',type:'sine',v:.5,bell:1,seq:[[N(84),0,1.6],[N(79),.5,1.6],[N(84),1,2]]},
+  fanfare:{name:'Fanfare',type:'sawtooth',v:.22,seq:[[N(67),0,.15],[N(67),.17,.15],[N(67),.34,.15],[N(72),.52,.6],[N(67),1.15,.2],[N(72),1.4,.9]]},
+  kuckuck:{name:'Kuckuck',type:'sine',v:.5,seq:[[N(76),0,.3],[N(72),.4,.5],[N(76),1.1,.3],[N(72),1.5,.5]]},
+  marimba:{name:'Sanft (Marimba)',type:'sine',v:.5,bell:1,seq:[[N(72),0,.5],[N(76),.18,.5],[N(79),.36,.5],[N(84),.54,1.2],[N(79),.9,.5],[N(84),1.08,1.4]]},
+  alarm:{name:'Wecker (laut)',type:'square',v:.3,seq:Array.from({length:12},(_,k)=>[k%2?1047:1319,k*.12+Math.floor(k/4)*.25,.1])},
+  arcade:{name:'Spielautomat',type:'square',v:.2,seq:[[N(72),0,.1],[N(76),.1,.1],[N(79),.2,.1],[N(84),.3,.1],[N(88),.4,.1],[N(91),.5,.1],[N(96),.6,.5]]}
+};
+let customUrl=null,customEl=null;
+const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('punkteblock',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbSet=async(k,v)=>{const d=await IDB();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
+const idbGet=async k=>{const d=await IDB();return new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})};
+async function loadCustom(){try{const c=await idbGet('customSound');if(c&&c.blob){customUrl&&URL.revokeObjectURL(customUrl);customUrl=URL.createObjectURL(c.blob);customEl=new Audio(customUrl);customEl.preload='auto';S.customName=c.name}}catch(e){}renderSnd()}
+function renderSnd(){
+  const opts=Object.entries(MEL).map(([k,m])=>[k,m.name]);if(customUrl)opts.push(['eigen','Eigene Datei: '+(S.customName||'Ton')]);
+  if(S.sound==='eigen'&&!customUrl)S.sound='klassik';
+  $('snd').innerHTML=opts.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$('snd').value=S.sound||'klassik';
+  $('sndName').textContent=customUrl?'':'MP3 oder andere Tondatei vom Gerät, z. B. ein Klingelton';
 }
+function playMel(k){
+  if(k==='eigen'&&customEl){try{customEl.currentTime=0;customEl.play().catch(()=>{})}catch(e){}return}
+  const m=MEL[k]||MEL.klassik;
+  try{if(!ac)return;const t0=ac.currentTime+.05;
+    for(const [f,st,du] of m.seq){const o=ac.createOscillator(),g=ac.createGain();o.type=m.type;o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(m.v,t0+st+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+st+du);
+      o.connect(g).connect(ac.destination);o.start(t0+st);o.stop(t0+st+du+.05);
+      if(m.bell){const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=f*2.76;g2.gain.setValueAtTime(0.0001,t0+st);g2.gain.exponentialRampToValueAtTime(m.v*.25,t0+st+.01);g2.gain.exponentialRampToValueAtTime(0.0001,t0+st+du*.4);o2.connect(g2).connect(ac.destination);o2.start(t0+st);o2.stop(t0+st+du)}}
+  }catch(e){}
+}
+function beep(){playMel(S.sound);try{navigator.vibrate&&navigator.vibrate([300,100,300,100,500])}catch(e){}}
+$('snd').onchange=e=>{S.sound=e.target.value;save()};
+$('sndTest').onclick=()=>{unlockAudio();playMel($('snd').value)};
+$('sndFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(f.size>8e6){$('sndName').textContent='Die Datei ist zu groß (höchstens 8 MB).';return}
+  try{await idbSet('customSound',{name:f.name.replace(/\.[^.]+$/,''),blob:f});S.sound='eigen';save();await loadCustom();$('sndName').textContent='Gespeichert.'}
+  catch(err){$('sndName').textContent='Die Datei konnte nicht gespeichert werden.'}
+  e.target.value='';
+};
 let wl=null;const keepAwake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
-function startT(p){unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer();renderGame()}
+function startT(p){unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
 function stopT(){clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.left=0;renderTimer()}
 function tapPlayer(p){
   if(T.p===p&&!T.alarm){ // gleicher Spieler: Pause/Weiter
@@ -397,14 +435,11 @@ function renderTimer(light){
   $('tbar').style.width=idle?'0':(100-T.left/dur()*100)+'%';
   $('timer').classList.toggle('alarm',T.alarm);
   if(light)return;
-  $('tname').textContent=idle?'Timer: Spielernamen antippen':T.alarm?`Zeit abgelaufen: ${S.players[T.p]}`:`${S.players[T.p]} ist dran${T.run?'':' (pausiert)'}`;
+  $('tname').textContent=idle?'Timer: Namen in der Tabelle antippen':T.alarm?`Zeit abgelaufen: ${S.players[T.p]}`:`${S.players[T.p]} ist dran${T.run?'':' (pausiert)'}`;
   $('tPause').disabled=idle||T.alarm;$('tPause').textContent=T.run||idle?'Pause':'Weiter';
   $('tRestart').disabled=idle;$('tStop').disabled=idle;
-  renderChips();
   document.querySelectorAll('thead [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===T.p));
 }
-function renderChips(){$('chips').innerHTML=S.players.map((n,i)=>`<button data-t="${i}" class="${T.p===i?'on':''}">${esc(n)}</button>`).join('')}
-$('chips').onclick=e=>{const t=e.target.closest('[data-t]');if(t)tapPlayer(+t.dataset.t)};
 $('tPause').onclick=()=>T.run?pause():resume();
 $('tRestart').onclick=()=>{if(T.p!=null)startT(T.p)};
 $('tStop').onclick=stopT;
@@ -428,7 +463,7 @@ async function loadPros(){const db=await getDb();if(!db)return;
     setLocalP();if(S.phase==='setup')renderPros()}catch(e){}}
 $('pros').addEventListener('click',e=>{
   const l=e.target.dataset.pl,d=e.target.dataset.pd;
-  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),target:p.target,dir:p.dir,rule:p.rule,tMin:p.tMin,tSec:p.tSec,profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
+  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),target:p.target,dir:p.dir,rule:p.rule,tMin:p.tMin,tSec:p.tSec,sound:p.sound||S.sound,profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
   if(d){const p=PR[d];ask(`Profil „${p.name}“ löschen? Gespeicherte Spiele bleiben im Archiv.`,'Löschen',async()=>{delete PR[d];setLocalP();if(S.profileId===d){S.profileId=null;S.profileName='';save()}
     renderSetup();const db=await getDb();if(db){try{await db.doc('profiles/'+d).delete()}catch(e){}}})}
 });
@@ -436,7 +471,7 @@ $('pSave').onclick=async()=>{
   const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Profilnamen eingeben.';return}
   const ex=Object.values(PR).find(p=>p.name.toLowerCase()===name.toLowerCase());
   const id=ex?ex.id:newId();
-  const p={id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),target:S.target,dir:S.dir,rule:S.rule,tMin:S.tMin,tSec:S.tSec,savedAt:Date.now()};
+  const p={id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),target:S.target,dir:S.dir,rule:S.rule,tMin:S.tMin,tSec:S.tSec,sound:S.sound,savedAt:Date.now()};
   PR[id]=p;setLocalP();S.profileId=id;S.profileName=name;save();renderSetup();
   $('pMsg').textContent=ex?`Profil „${name}“ aktualisiert.`:`Profil „${name}“ gespeichert.`;
   const db=await getDb();if(db){try{await db.doc('profiles/'+id).set({...p,players:JSON.stringify(p.players)})}catch(e){}}
@@ -553,7 +588,7 @@ function boot(d){
   const src=(d&&d.players)?d:stored;
   if(src&&Array.isArray(src.players))S=Object.assign(fresh(),src);
   if(S.phase==='game'&&!S.gameId){S.gameId=newId();S.startedAt=Date.now()}
-  loadPros();
+  loadPros();loadCustom();
   show();
 }
 window.claude?.hot?.snapshot?.(()=>S);
