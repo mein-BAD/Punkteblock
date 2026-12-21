@@ -53,11 +53,14 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 .timer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .tname{font-size:15px;opacity:.85}
 .big{font-size:clamp(52px,16vw,96px);font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.timer.alarm .big{color:var(--gold);animation:bl .5s steps(2) infinite}
+.timer.alarm .big{color:#ff8a92}
+.timer.alarm .bar i{background:#ff8a92}
+.tctl button.pri{background:var(--red);border-color:var(--red);color:#fff}
 @keyframes bl{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.timer.alarm .big{animation:none}}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--gold);width:0}
+
 .tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ico{width:44px;padding:0}
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
@@ -192,7 +195,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <div class="bar"><i id="tbar"></i></div>
       </div>
       <div class="tside"><button class="ghost ico" id="toSet" aria-label="Startseite, Spiel läuft weiter" title="Startseite (Spiel läuft weiter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <div class="tset" title="Zeit pro Zug"><input id="gMin" type="number" inputmode="numeric" min="0" max="99" aria-label="Minuten">:<input id="gSec" type="number" inputmode="numeric" min="0" max="59" aria-label="Sekunden"><button class="ghost" id="tSnd" aria-label="Signalton wählen" title="Signalton wählen" style="width:44px;padding:0;margin-left:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div></div>
+      <div class="tset" title="Zeit pro Zug"><input id="gMin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="next" autocomplete="off" aria-label="Minuten">:<input id="gSec" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done" autocomplete="off" aria-label="Sekunden"><button class="ghost" id="tSnd" aria-label="Signalton wählen" title="Signalton wählen" style="width:44px;padding:0;margin-left:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div></div>
     </div>
     <div class="tctl">
       <button class="ghost" id="tPause" disabled>Pause</button>
@@ -214,7 +217,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (14)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (15)</p>
   </main>
 </div>
 
@@ -269,7 +272,7 @@ $('ruleSeg').onclick=e=>{const v=e.target.dataset.v;if(v){S.rule=v;save();render
 $('sMin').oninput=e=>{S.tMin=clamp(e.target.value,99);save()};
 $('sSec').oninput=e=>{S.tSec=clamp(e.target.value,59);save()};
 const selAll=e=>{const t=e.target;setTimeout(()=>{try{t.select()}catch(x){}},0)};
-for(const id of ['sMin','sSec','gMin','gSec'])document.getElementById(id).addEventListener('focus',selAll);
+for(const id of ['sMin','sSec'])document.getElementById(id).addEventListener('focus',selAll);
 const clamp=(v,m)=>Math.min(m,Math.max(0,parseInt(v)||0));
 $('toSet').onclick=()=>{S.phase='setup';S.paused=true;save();show()};
 $('backGame').onclick=()=>{S.phase='game';S.paused=false;save();show()};
@@ -527,14 +530,15 @@ function tapPlayer(p){
 function pause(){if(!T.run)return;T.left=T.end-Date.now();T.run=false;clearInterval(T.iv);renderTimer()}
 function resume(){if(T.run||T.p==null)return;unlockAudio();T.end=Date.now()+T.left;T.run=true;T.iv=setInterval(tick,200);renderTimer()}
 function tick(){
+  if(T.alarm){renderTimer(true);return}
   if(!T.run)return;const l=T.end-Date.now();
-  if(l<=0){T.run=false;T.alarm=true;T.left=0;clearInterval(T.iv);beep();renderTimer();return}
+  if(l<=0){T.run=false;T.alarm=true;T.left=0;beep();renderTimer();return}
   T.left=l;renderTimer(true);
 }
 function renderTimer(light){
   const idle=T.p==null;
-  $('tbig').textContent=idle?fmt(dur()):fmt(T.left);
-  $('tbar').style.width=idle?'0':(100-T.left/dur()*100)+'%';
+  const ovr=!idle&&T.alarm;$('tbig').textContent=idle?fmt(dur()):ovr?'+'+fmt(Math.max(0,Date.now()-T.end-999)):fmt(T.left);$('tbig').classList.toggle('over',ovr);
+  $('tbar').style.width=idle?'0':ovr?'100%':(100-T.left/dur()*100)+'%';
   $('timer').classList.toggle('alarm',T.alarm);
   if(light)return;
   $('tname').textContent=idle?'Timer: Namen in der Tabelle antippen':T.alarm?`Zeit abgelaufen: ${S.players[T.p]} · antippen für Ton aus`:`${S.players[T.p]} ist dran${T.run?'':' (pausiert)'}`;
@@ -547,8 +551,14 @@ $('tRestart').onclick=()=>{if(T.p!=null)startT(T.p)};
 $('tStop').onclick=stopT;
 $('timer').addEventListener('click',e=>{if(T.alarm&&!e.target.closest('input,button'))stopT()});
 $('tNext').onclick=()=>startT(T.p==null?0:(T.p+1)%S.players.length);
-$('gMin').oninput=e=>{S.tMin=clamp(e.target.value,99);save();if(T.p==null)renderTimer()};
-$('gSec').oninput=e=>{S.tSec=clamp(e.target.value,59);save();if(T.p==null)renderTimer()};
+$('gMin').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tMin=clamp(v,99);save();if(T.p==null)renderTimer();if(v.length===2)$('gSec').focus()};
+$('gSec').oninput=e=>{let v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tSec=clamp(v,59);save();if(T.p==null)renderTimer();if(v.length===2)confirmTime()};
+function confirmTime(){$('gMin').value=S.tMin;$('gSec').value=S.tSec;document.activeElement&&document.activeElement.blur()}
+$('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('gSec').focus()}});
+$('gSec').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmTime()}});
+for(const id of ['gMin','gSec']){const el=$(id);
+  el.addEventListener('focus',()=>{el.placeholder=el.value;el.value=''});
+  el.addEventListener('blur',()=>{el.placeholder='';el.value=id==='gMin'?S.tMin:S.tSec})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(T.run)tick();if(S.phase==='game')keepAwake()}});
 
 /* ---------- Profile ---------- */
