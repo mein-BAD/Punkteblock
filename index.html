@@ -72,6 +72,7 @@ tr.pen td.neg{color:var(--red)}
 .pad button.nav{background:light-dark(#e6effa,#1a3050)}
 .pad button.go{font-size:22px;background:var(--green);border-color:var(--green);color:#0f2a14;font-weight:800}
 body.padopen{padding-bottom:330px}
+body.padopen .ov{align-items:flex-start;padding-top:max(24px,env(safe-area-inset-top))}
 .tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ico{width:44px;padding:0}
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
@@ -241,7 +242,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (19)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (20)</p>
   </main>
 </div>
 
@@ -381,16 +382,16 @@ function renderGame(){
 $('tbl').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
 $('tbl').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
 /* ---------- eigenes Zahlenfeld (Touch-Geräte) ---------- */
-const padGroup=el=>el.id==='gMin'||el.id==='gSec'?[$('gMin'),$('gSec')]:[...document.querySelectorAll('#tbl input[data-e]')];
-const padField=()=>{const a=document.activeElement;return a&&(a.id==='gMin'||a.id==='gSec'||a.dataset?.e!=null)?a:null};
+const padGroup=el=>el.id==='dVal'?[el]:el.id==='gMin'||el.id==='gSec'?[$('gMin'),$('gSec')]:[...document.querySelectorAll('#tbl input[data-e]')];
+const padField=()=>{const a=document.activeElement;return a&&(a.id==='gMin'||a.id==='gSec'||a.id==='dVal'||a.dataset?.e!=null)?a:null};
 function padOpen(){if(!PAD)return;$('pad').hidden=false;document.body.classList.add('padopen');
   setTimeout(()=>{const f=padField();if(!f)return;const r=f.getBoundingClientRect(),padTop=$('pad').getBoundingClientRect().top;if(r.bottom>padTop-12)window.scrollBy({top:r.bottom-padTop+24,behavior:'smooth'})},30)}
 function padClose(){$('pad').hidden=true;document.body.classList.remove('padopen')}
-document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='gMin'||t.id==='gSec'||t.dataset?.e!=null){t.dataset.fresh=1;padOpen()}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='gMin'||t.id==='gSec'||t.id==='dVal'||t.dataset?.e!=null){t.dataset.fresh=1;padOpen()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!padField())padClose()},0));
 $('pad').addEventListener('pointerdown',e=>e.preventDefault()); // Fokus bleibt im Feld
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=padField();if(!f)return;const k=b.dataset.k;
-  if(k==='ok'){if(f.id==='gSec'||f.id==='gMin')confirmTime();else f.blur();padClose();return}
+  if(k==='ok'){if(f.id==='dVal'){padClose();$('dOk').click();return}if(f.id==='gSec'||f.id==='gMin')confirmTime();else f.blur();padClose();return}
   if(k==='l'||k==='r'){const g=padGroup(f),i=g.indexOf(f),n=g[i+(k==='r'?1:-1)];if(n)n.focus({preventScroll:true});return}
   const max=f.id==='gMin'||f.id==='gSec'?2:5;
   if(k==='bs')f.value=f.dataset.fresh?'':f.value.slice(0,-1);else f.value=(f.dataset.fresh?'':f.value)+k;
@@ -428,7 +429,7 @@ function ask(msg,ok,fn){
 }
 function editCell(r,p){
   ovb.innerHTML=`<h2 style="font-size:20px">${esc(S.players[p])}, Runde ${r+1}</h2>
-  <div class="row" style="margin-top:12px"><input id="dVal" type="text" inputmode="numeric" value="${S.rounds[r][p]}" style="text-align:right"></div>
+  <div class="row" style="margin-top:12px"><input id="dVal" type="text" inputmode="${PAD?'none':'numeric'}" value="${S.rounds[r][p]}" style="text-align:right"></div>
   <div class="row" style="margin-top:16px"><button id="dDel" style="color:var(--red)">Ganze Runde löschen</button><span class="sp"></span><button id="dNo">Abbrechen</button><button class="pri" id="dOk">Speichern</button></div>`;
   ov.classList.add('open');
   const inp=$('dVal');inp.focus();inp.select();
