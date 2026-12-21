@@ -56,6 +56,8 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){.timer.alarm .big{animation:none}}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--gold);width:0}
+.tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ico{width:44px;padding:0}
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
 .tset input{width:64px;text-align:center;background:var(--felt2);border-color:rgba(255,255,255,.25);color:#fff}
 .tctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -187,7 +189,8 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
         <div class="big" id="tbig">1:00</div>
         <div class="bar"><i id="tbar"></i></div>
       </div>
-      <div class="tset" title="Zeit pro Zug"><input id="gMin" type="number" inputmode="numeric" min="0" max="99" aria-label="Minuten">:<input id="gSec" type="number" inputmode="numeric" min="0" max="59" aria-label="Sekunden"><button class="ghost" id="tSnd" aria-label="Signalton wählen" title="Signalton wählen" style="width:44px;padding:0;margin-left:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
+      <div class="tside"><button class="ghost ico" id="toSet" aria-label="Startseite, Spiel läuft weiter" title="Startseite (Spiel läuft weiter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="tset" title="Zeit pro Zug"><input id="gMin" type="number" inputmode="numeric" min="0" max="99" aria-label="Minuten">:<input id="gSec" type="number" inputmode="numeric" min="0" max="59" aria-label="Sekunden"><button class="ghost" id="tSnd" aria-label="Signalton wählen" title="Signalton wählen" style="width:44px;padding:0;margin-left:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div></div>
     </div>
     <div class="tctl">
       <button class="ghost" id="tPause" disabled>Pause</button>
@@ -203,14 +206,13 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <div class="scroll"><table id="tbl"></table></div>
       <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo">Letzte Runde löschen</button><button class="pri" id="addRound">Runde eintragen</button></div>
     </div>
+    <button id="newSame" style="width:100%;justify-content:center;text-align:center;margin-bottom:10px">Neues Spiel</button>
     <div class="row">
-      <button id="newSame">Neues Spiel, gleiche Spieler</button>
-      <button id="toSet">Startseite (Spiel läuft weiter)</button>
       <button id="toSetup">Neue Spieler oder Regeln</button>
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (12)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (13)</p>
   </main>
 </div>
 
@@ -331,6 +333,7 @@ function renderGame(){
   archiveSoon(res);
   // entry
   $('entryCard').hidden=!!res;
+  $('newSame').classList.toggle('pri',!!res);
   $('undo').disabled=!S.rounds.length;
 
 }
