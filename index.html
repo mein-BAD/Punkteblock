@@ -81,6 +81,10 @@ body.padopen .ov{align-items:flex-start;padding-top:max(24px,env(safe-area-inset
 .tset{display:flex;gap:6px;align-items:center;color:#fff}
 .tset input{width:64px;text-align:center;background:var(--felt2);border-color:rgba(255,255,255,.25);color:#fff}
 .tctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#bigStop{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(10,22,40,.55)}
+#bigStop[hidden]{display:none}
+#bsStop{flex:1;min-height:120px;background:var(--red);border-color:var(--red);color:#fff;font-size:46px;font-weight:800;border-radius:24px}
+.bsRow{display:flex;gap:10px}.bsRow button{flex:1;min-height:68px;font-size:21px;font-weight:700}
 /* table */
 .scroll{overflow-x:auto}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
@@ -242,6 +246,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button class="ghost" id="tStop" disabled>Stopp</button>
     </div>
   </div></div>
+  <div id="bigStop" hidden><button id="bsStop">Stopp</button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
   <main>
     <div id="winBox"></div>
     <div class="card" style="padding:8px 8px 0">
@@ -256,7 +261,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (29)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (30)</p>
   </main>
 </div>
 
@@ -623,8 +628,12 @@ function tick(){
   if(l<=0){T.run=false;T.alarm=true;T.left=0;beep();renderTimer();return}
   T.left=l;renderTimer(true);
 }
+function renderBig(){ // großer Stopp-Knopf über der Tabelle, nur am Handy, solange ein Zug läuft
+  const idle=T.p==null,show=PAD&&!idle&&!$('game').hidden&&$('arch').hidden;$('bigStop').hidden=!show;if(!show)return;
+  $('bigStop').style.top=Math.max(0,$('timer').closest('.top').getBoundingClientRect().bottom)+'px';
+  $('bsStop').textContent=T.alarm?'Ton aus':'Stopp';$('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
 function renderTimer(light){
-  const idle=T.p==null;
+  const idle=T.p==null;renderBig();
   const ovr=!idle&&T.alarm;$('tbig').textContent=idle?fmt(dur()):ovr?'+'+fmt(Math.max(0,Date.now()-T.end-999)):fmt(T.left);$('tbig').classList.toggle('over',ovr);
   $('tbar').style.width=idle?'0':ovr?'100%':(100-T.left/dur()*100)+'%';
   $('timer').classList.toggle('alarm',T.alarm);
@@ -637,6 +646,8 @@ function renderTimer(light){
 $('tPause').onclick=()=>T.run?pause():resume();
 $('tRestart').onclick=()=>{if(T.p!=null)startT(T.p)};
 $('tStop').onclick=stopT;
+$('bsStop').onclick=()=>$('tStop').click();$('bsPause').onclick=()=>$('tPause').click();$('bsNext').onclick=()=>$('tNext').click();
+addEventListener('scroll',()=>{if(!$('bigStop').hidden)renderBig()},{passive:true});
 $('timer').addEventListener('click',e=>{if(T.alarm&&!e.target.closest('input,button'))stopT()});
 $('tNext').onclick=()=>startT(T.p==null?0:(T.p+1)%S.players.length);
 $('gMin').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.tMin=clamp(v,99);save();if(T.p==null)renderTimer();};
@@ -739,7 +750,7 @@ function archiveSoon(res){
     $('savedHint').textContent=ok?'Im Archiv gespeichert':'Im Archiv gespeichert (nur dieses Gerät)';},800);
 }
 async function openArch(){
-  $('setup').hidden=true;$('game').hidden=true;$('arch').hidden=false;scrollTo(0,0);
+  $('setup').hidden=true;$('game').hidden=true;$('arch').hidden=false;renderBig();scrollTo(0,0);
   $('archInfo').textContent='Lade Spiele …';
   const all=localArch();let synced=false;
   const db=await Promise.race([getDb(),new Promise(r=>setTimeout(()=>r(null),8000))]);
@@ -818,7 +829,7 @@ $('toArch').onclick=openArch;$('toArch2').onclick=openArch;$('archBack').onclick
 /* ---------- Start ---------- */
 function show(){
   $('setup').hidden=S.phase!=='setup';$('game').hidden=S.phase!=='game';$('arch').hidden=true;
-  if(S.phase==='setup')renderSetup();else{$('gMin').value=S.tMin;$('gSec').value=S.tSec;renderGame();renderTimer()}
+  renderBig();if(S.phase==='setup')renderSetup();else{$('gMin').value=S.tMin;$('gSec').value=S.tSec;renderGame();renderTimer()}
   scrollTo(0,0);
 }
 function boot(d){
