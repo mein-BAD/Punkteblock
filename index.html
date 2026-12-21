@@ -148,11 +148,15 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   </div></div>
   <main>
     <div class="win" id="pausedBox" hidden><h2 style="font-size:22px">Spiel läuft weiter</h2>
-      <p style="margin:6px 0 10px">Namen, Ziel und Regeln kannst du ändern, die Punkte bleiben erhalten. Spieler hinzufügen, entfernen oder ein Profil laden geht nur mit einem neuen Spiel.</p>
+      <p style="margin:6px 0 10px">Namen, Ziel und Regeln kannst du ändern, die Punkte bleiben erhalten. Spieler hinzufügen, entfernen oder ein Spieler-Profil laden geht nur mit einem neuen Spiel.</p>
       <button class="pri" id="backGame" style="width:100%">Zurück zum Spiel</button></div>
     <div class="card" id="prosCard">
-      <h2 style="font-size:22px">Profile</h2>
+      <h2 style="font-size:22px">Spieler-Profile</h2>
       <div class="pros" id="pros" style="margin-top:12px"></div>
+    </div>
+    <div class="card" id="spCard">
+      <h2 style="font-size:22px">Spiele</h2>
+      <div class="pros" id="sps" style="margin-top:12px"></div>
     </div>
     <div class="card">
       <h2 style="font-size:22px">Spieler</h2>
@@ -181,9 +185,12 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       </div>
       <p class="hint" id="penHint"></p>
     </div>
-    <div class="card"><div class="row" style="flex-wrap:nowrap"><label class="f" for="pName" style="margin:0;flex:1">Als Profil speichern (optional)</label><button class="qm" id="pHelp" aria-label="Was ist ein Profil?" aria-expanded="false">?</button></div>
-      <p class="hint" id="pHint" hidden>Ein Profil merkt sich Spieler und Regeln, z. B. „Rommé mit Familie“. Gespeicherte Profile erscheinen oben als Knöpfe, Antippen lädt sie. Das ✕ löscht ein Profil.</p>
-      <div class="row" style="flex-wrap:nowrap"><input id="pName" maxlength="30" placeholder="z. B. Rommé mit Familie"><button id="pSave" style="flex:none">Speichern</button></div>
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="font-size:20px;margin:0;flex:1">Speichern (optional)</h2><button class="qm" id="pHelp" aria-label="Was sind Profile und Spiele?" aria-expanded="false">?</button></div>
+      <p class="hint" id="pHint" hidden>Ein <b>Spieler-Profil</b> merkt sich nur die Spieler, z. B. „Familie“. Ein <b>Spiel</b> merkt sich nur die Regeln: Ziel, Zählrichtung, wer gewinnt, Strafpunkte, Zeit und Musik, z. B. „Rommé“. Beides erscheint oben als Knöpfe und lässt sich frei kombinieren. Das ✕ löscht einen Eintrag.</p>
+      <label class="f" for="pName">Spieler als Profil speichern</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="pName" maxlength="30" placeholder="z. B. Familie"><button id="pSave" style="flex:none">Speichern</button></div>
+      <label class="f" for="sName">Regeln als Spiel speichern</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="sName" maxlength="30" placeholder="z. B. Rommé"><button id="sSave" style="flex:none">Speichern</button></div>
       <p class="hint" id="pMsg"></p></div>
     <div class="row"><button id="toArch2">Spielarchiv</button><span class="sp"></span><button class="pri" id="start" style="min-width:200px">Spiel starten</button></div>
     <p class="hint" id="setupErr" style="color:var(--red);text-align:right"></p>
@@ -242,14 +249,14 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (22)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (23)</p>
   </main>
 </div>
 
 <div id="arch" hidden>
   <div class="top"><div class="in row"><h1 style="font-size:clamp(28px,7vw,40px)">Spielarchiv</h1><span class="sp"></span><button class="ghost" id="archBack">Zurück</button></div></div>
   <main>
-    <div class="row" style="margin-bottom:12px"><label for="archF" style="font-weight:600">Profil</label><select id="archF" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;flex:1;max-width:320px"></select></div>
+    <div class="row" style="margin-bottom:12px"><label for="archS" style="font-weight:600">Spiel</label><select id="archS" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;flex:1;max-width:240px"></select><label for="archF" style="font-weight:600">Spieler</label><select id="archF" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;flex:1;max-width:320px"></select></div>
     <div id="stats"></div>
     <div class="card" id="bak" hidden><h2 style="font-size:20px">Sichern und übertragen</h2>
       <p class="hint">Archiv und Profile liegen nur auf diesem Gerät. Mit der Sicherungsdatei kannst du sie aufbewahren oder auf ein anderes Handy übertragen.</p>
@@ -266,7 +273,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='punkteblock-v1';
 const PAD=matchMedia('(pointer:coarse)').matches;
-const fresh=()=>({pen:0,over:[],overG:[],sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
+const fresh=()=>({spielId:null,spielName:'',pen:0,over:[],overG:[],sound:'klassik-3',winSound:'party-7',phase:'setup',players:['',''],target:500,dir:'up',rule:'win',tMin:1,tSec:0,rounds:[],draft:[],gameId:null,startedAt:0,profileId:null,profileName:''});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -281,7 +288,7 @@ function lockSetup(){
 function renderSetup(){
   $('names').innerHTML=S.players.map((n,i)=>`<div><input id="pn${i}" value="${esc(n)}" placeholder="Spieler ${i+1}" maxlength="20" data-i="${i}"><button data-del="${i}" aria-label="Spieler ${i+1} entfernen" ${S.players.length<=2?'disabled':''}>✕</button></div>`).join('');
   $('addP').disabled=S.players.length>=10;
-  renderPros();renderSnd();lockSetup();
+  renderPros();renderSps();renderSnd();lockSetup();
   $('target').value=S.target;$('sMin').value=S.tMin;$('sSec').value=S.tSec;
   for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.dir);
   for(const b of $('ruleSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.rule);
@@ -353,7 +360,7 @@ function result(){
 function renderGame(){
   const tot=sums(S.rounds.length).map(disp);
   const res=result();
-  $('ruleLine').textContent=`${S.profileName?S.profileName+' · ':''}Ziel ${S.target} · ${S.dir==='up'?'aufwärts ab 0':'abwärts bis 0'} · zuerst am Ziel ${S.rule==='win'?'gewinnt':'verliert'}${S.pen<0?' · Zeitstrafe ab 11 Sek. Überzeit':S.pen?` · Strafpunkt je ${S.pen} Sek. Überzeit`:''}`;
+  $('ruleLine').textContent=`${S.spielName?S.spielName+' · ':''}${S.profileName?S.profileName+' · ':''}Ziel ${S.target} · ${S.dir==='up'?'aufwärts ab 0':'abwärts bis 0'} · zuerst am Ziel ${S.rule==='win'?'gewinnt':'verliert'}${S.pen<0?' · Zeitstrafe ab 11 Sek. Überzeit':S.pen?` · Strafpunkt je ${S.pen} Sek. Überzeit`:''}`;
   // leader: closest to goal (win) / farthest (lose)
   const dist=tot.map(v=>S.dir==='up'?S.target-v:v);
   const best=S.rule==='win'?Math.min(...dist):Math.max(...dist);
@@ -631,22 +638,55 @@ function renderPros(){
 }
 async function loadPros(){const db=await getDb();if(!db)return;
   try{const q=await db.collection('profiles').get();if(q.metadata&&q.metadata.fromCache&&!q.docs.length)return;
-    q.docs.forEach(d=>{const x={...d.data()};try{x.players=JSON.parse(x.players)}catch(e){x.players=[]}if(!PR[x.id]||(PR[x.id].savedAt||0)<(x.savedAt||0))PR[x.id]=x});
-    setLocalP();if(S.phase==='setup')renderPros()}catch(e){}}
+    q.docs.forEach(d=>{const x={...d.data()};
+      if(x.kind==='spiel'){if(!SP[x.id]||(SP[x.id].savedAt||0)<(x.savedAt||0))SP[x.id]=x;return}
+      try{x.players=JSON.parse(x.players)}catch(e){x.players=[]}if(!PR[x.id]||(PR[x.id].savedAt||0)<(x.savedAt||0))PR[x.id]=x});
+    setLocalP();migrateSp();setLocalS();if(S.phase==='setup')renderPros()}catch(e){}}
 $('pros').addEventListener('click',e=>{
   const l=e.target.dataset.pl,d=e.target.dataset.pd;
-  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),target:p.target,dir:p.dir,rule:p.rule,pen:p.pen||0,tMin:p.tMin,tSec:p.tSec,sound:p.sound||S.sound,profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Profil „${p.name}“ geladen.`}
+  if(l){const p=PR[l];Object.assign(S,{players:p.players.slice(),profileId:p.id,profileName:p.name});save();renderSetup();$('pMsg').textContent=`Spieler-Profil „${p.name}“ geladen.`}
   if(d){const p=PR[d];ask(`Profil „${p.name}“ löschen? Gespeicherte Spiele bleiben im Archiv.`,'Löschen',async()=>{delete PR[d];setLocalP();if(S.profileId===d){S.profileId=null;S.profileName='';save()}
     renderSetup();const db=await getDb();if(db){try{await db.doc('profiles/'+d).delete()}catch(e){}}})}
 });
 $('pSave').onclick=async()=>{
-  const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Profilnamen eingeben.';return}
+  const name=$('pName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Namen für das Spieler-Profil eingeben.';return}
   const ex=Object.values(PR).find(p=>p.name.toLowerCase()===name.toLowerCase());
   const id=ex?ex.id:newId();
-  const p={id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),target:S.target,dir:S.dir,rule:S.rule,pen:S.pen||0,tMin:S.tMin,tSec:S.tSec,sound:S.sound,savedAt:Date.now()};
+  const p={...(ex||{}),id,name,players:S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`),savedAt:Date.now()};
   PR[id]=p;setLocalP();S.profileId=id;S.profileName=name;save();renderSetup();
-  $('pMsg').textContent=ex?`Profil „${name}“ aktualisiert.`:`Profil „${name}“ gespeichert.`;
+  $('pMsg').textContent=ex?`Spieler-Profil „${name}“ aktualisiert.`:`Spieler-Profil „${name}“ gespeichert.`;
   const db=await getDb();if(db){try{await db.doc('profiles/'+id).set({...p,players:JSON.stringify(p.players)})}catch(e){}}
+};
+
+/* ---------- Spiele (Regel-Vorlagen) ---------- */
+const SKEY='punkteblock-spiele';let SP={};
+const setLocalS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}};
+try{SP=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
+const RULES=['target','dir','rule','pen','tMin','tSec','sound','winSound'];
+function migrateSp(){ // alte Profile enthielten auch Regeln: als Spiel übernehmen, damit nichts verloren geht
+  let ch=false;for(const p of Object.values(PR)){if(p.target==null||p.spMig)continue;
+    if(!Object.values(SP).some(x=>x.name.toLowerCase()===p.name.toLowerCase())){const id='sp_'+newId();SP[id]={kind:'spiel',id,name:p.name,target:p.target,dir:p.dir,rule:p.rule,pen:p.pen||0,tMin:p.tMin??1,tSec:p.tSec??0,sound:p.sound||'klassik-3',winSound:p.winSound||'party-7',savedAt:Date.now()};saveSpDb(SP[id])}
+    p.spMig=1;ch=true}
+  if(ch){setLocalP();setLocalS()}}
+async function saveSpDb(x){const db=await getDb();if(db){try{await db.doc('profiles/'+x.id).set(x)}catch(e){}}}
+function renderSps(){
+  const L=Object.values(SP).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  $('sps').innerHTML=L.map(p=>`<div class="p"><button data-sl="${esc(p.id)}" class="${S.spielId===p.id?'on':''}">${esc(p.name)}</button><button class="x" data-sd="${esc(p.id)}" aria-label="Spiel ${esc(p.name)} löschen">✕</button></div>`).join('');
+  $('spCard').hidden=!L.length;
+  if(document.activeElement!==$('sName'))$('sName').value=S.spielName||'';
+}
+$('sps').addEventListener('click',e=>{
+  const l=e.target.dataset.sl,d=e.target.dataset.sd;
+  if(l){const p=SP[l];RULES.forEach(k=>{if(p[k]!=null)S[k]=p[k]});S.spielId=p.id;S.spielName=p.name;save();renderSetup();$('pMsg').textContent=`Spiel „${p.name}“ geladen.`}
+  if(d){const p=SP[d];ask(`Spiel „${p.name}“ löschen? Gespeicherte Spiele im Archiv bleiben erhalten.`,'Löschen',async()=>{delete SP[d];setLocalS();if(S.spielId===d){S.spielId=null;S.spielName='';save()}
+    renderSetup();const db=await getDb();if(db){try{await db.doc('profiles/'+d).delete()}catch(e){}}})}
+});
+$('sSave').onclick=()=>{
+  const name=$('sName').value.trim();if(!name){$('pMsg').textContent='Bitte einen Namen für das Spiel eingeben, z. B. Rommé.';return}
+  const ex=Object.values(SP).find(p=>p.name.toLowerCase()===name.toLowerCase());const id=ex?ex.id:'sp_'+newId();
+  const x={kind:'spiel',id,name,savedAt:Date.now()};RULES.forEach(k=>x[k]=S[k]);
+  SP[id]=x;setLocalS();S.spielId=id;S.spielName=name;save();renderSetup();
+  $('pMsg').textContent=ex?`Spiel „${name}“ aktualisiert.`:`Spiel „${name}“ gespeichert.`;saveSpDb(x);
 };
 
 /* ---------- Archiv ---------- */
@@ -667,7 +707,7 @@ let lastSig='',aT=null;
 function archiveSoon(res){
   if(!S.gameId||!S.rounds.length)return;
   const sig=JSON.stringify([S.gameId,S.players,S.rounds]);if(sig===lastSig)return;lastSig=sig;
-  const rec={id:S.gameId,startedAt:S.startedAt||Date.now(),savedAt:Date.now(),players:S.players.slice(),profileId:S.profileId,profileName:S.profileName||'',target:S.target,dir:S.dir,rule:S.rule,pen:S.pen||0,overJ:JSON.stringify(S.over||[]),overGJ:JSON.stringify(S.overG||[]),
+  const rec={id:S.gameId,startedAt:S.startedAt||Date.now(),savedAt:Date.now(),players:S.players.slice(),profileId:S.profileId,profileName:S.profileName||'',spielId:S.spielId||null,spielName:S.spielName||'',target:S.target,dir:S.dir,rule:S.rule,pen:S.pen||0,overJ:JSON.stringify(S.over||[]),overGJ:JSON.stringify(S.overG||[]),
     rounds:S.rounds.map(r=>r.slice()),totals:sums(S.rounds.length).map(disp),finished:!!res,result:resText(res)};
   const a=localArch();a[rec.id]=rec;setLocal(a);
   clearTimeout(aT);aT=setTimeout(async()=>{const db=await getDb();let ok=false;
@@ -690,10 +730,12 @@ let syncInfo=false;
 function fillFilter(){
   const seen=new Map();A.forEach(g=>{const k=g.profileId||'';if(!seen.has(k))seen.set(k,g.profileName||'Ohne Profil')});
   const cur=$('archF').value;
-  $('archF').innerHTML=`<option value="*">Alle Spiele</option>`+[...seen].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+  const sp=new Map();A.forEach(g=>{const k=(g.spielName||'').toLowerCase();if(!sp.has(k))sp.set(k,g.spielName||'Ohne Spiel')});
+  const cs=$('archS').value;$('archS').innerHTML='<option value="*">Alle</option>'+[...sp].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');if([...$('archS').options].some(o=>o.value===cs))$('archS').value=cs;
+  $('archF').innerHTML=`<option value="*">Alle</option>`+[...seen].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
   if([...$('archF').options].some(o=>o.value===cur))$('archF').value=cur;
 }
-$('archF').onchange=()=>renderArch();
+$('archF').onchange=()=>renderArch();$('archS').onchange=()=>renderArch();
 function renderStats(G){
   if(!G.length){$('stats').innerHTML='';return}
   const P=new Map();let fin=0;
@@ -709,13 +751,13 @@ function renderStats(G){
   </tbody></table></div><p class="hint">Siege zählen nur bei beendeten Spielen. Spieler werden über den Namen erkannt.</p></div>`;
 }
 function renderArch(){
-  const f=$('archF').value||'*';const G=f==='*'?A:A.filter(g=>(g.profileId||'')===f);
+  const f=$('archF').value||'*',fs=$('archS').value||'*';const G=A.filter(g=>(f==='*'||(g.profileId||'')===f)&&(fs==='*'||(g.spielName||'').toLowerCase()===fs));
   renderStats(G);
   $('archInfo').textContent=A.length?`${G.length} ${G.length===1?'Spiel':'Spiele'}${syncInfo?', auf allen deinen Geräten verfügbar':', nur auf diesem Gerät gespeichert'}.`:'Noch keine Spiele gespeichert. Ein Spiel landet hier automatisch, sobald die erste Runde eingetragen ist.';
   $('archList').innerHTML=G.map(g=>[g,A.indexOf(g)]).map(([g,k])=>`<details class="card ag"><summary>
     <span class="d">${esc(fmtDate(g.startedAt))}<span class="tag ${g.finished?'end':''}">${g.finished?'beendet':'nicht beendet'}</span></span>
     <span class="res">${esc(g.result||'Stand nach '+g.rounds.length+(g.rounds.length===1?' Runde: ':' Runden: ')+g.players.map((p,i)=>p+' '+g.totals[i]).join(', '))}</span>
-    <span class="d">${g.profileName?esc(g.profileName)+' · ':''}${esc(g.players.join(', '))} · Ziel ${g.target} · ${g.dir==='up'?'aufwärts':'abwärts'} · zuerst am Ziel ${g.rule==='win'?'gewinnt':'verliert'}</span></summary>
+    <span class="d">${g.spielName?esc(g.spielName)+' · ':''}${g.profileName?esc(g.profileName)+' · ':''}${esc(g.players.join(', '))} · Ziel ${g.target} · ${g.dir==='up'?'aufwärts':'abwärts'} · zuerst am Ziel ${g.rule==='win'?'gewinnt':'verliert'}</span></summary>
     <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Nr.</th>${g.players.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead>
     <tbody>${g.rounds.map((r,i)=>`<tr><td>${i+1}</td>${r.map(v=>`<td class="${v<0?'neg':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><td>Gesamt</td>${g.totals.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table></div>
@@ -726,13 +768,13 @@ $('archList').addEventListener('click',e=>{
   if(d!=null){const g=A[+d];ask(`Spiel vom ${fmtDate(g.startedAt)} endgültig löschen?`,'Löschen',async()=>{const a=localArch();delete a[g.id];setLocal(a);
     const db=await getDb();if(db){try{await db.doc('games/'+g.id).delete()}catch(e){}}A.splice(+d,1);fillFilter();renderArch()})}
   if(c!=null){const g=A[+c];ask('Dieses Spiel fortsetzen? Das aktuelle Spiel bleibt im Archiv.','Weiterspielen',()=>{
-    Object.assign(S,{phase:'game',players:g.players.slice(),target:g.target,dir:g.dir,rule:g.rule,rounds:g.rounds.map(r=>r.slice()),pen:g.pen||0,over:(()=>{try{return JSON.parse(g.overJ||'[]')}catch(e){return[]}})(),overG:(()=>{try{return JSON.parse(g.overGJ||'[]')}catch(e){return[]}})(),draft:[],gameId:g.id,startedAt:g.startedAt,profileId:g.profileId||null,profileName:g.profileName||''});
+    Object.assign(S,{phase:'game',players:g.players.slice(),target:g.target,dir:g.dir,rule:g.rule,rounds:g.rounds.map(r=>r.slice()),pen:g.pen||0,over:(()=>{try{return JSON.parse(g.overJ||'[]')}catch(e){return[]}})(),overG:(()=>{try{return JSON.parse(g.overGJ||'[]')}catch(e){return[]}})(),draft:[],gameId:g.id,startedAt:g.startedAt,profileId:g.profileId||null,profileName:g.profileName||'',spielId:g.spielId||null,spielName:g.spielName||''});
     lastSig='';save();stopT();show()})}
 });
 const standalone=!window.claude;
 if(standalone)$('bak').hidden=false;
 $('exp').onclick=()=>{
-  const data={app:'punkteblock',version:1,exportedAt:new Date().toISOString(),games:localArch(),profiles:PR};
+  const data={app:'punkteblock',version:1,exportedAt:new Date().toISOString(),games:localArch(),profiles:PR,spiele:SP};
   const b=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');
   const d=new Date();a.download=`punkteblock-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -742,7 +784,7 @@ $('imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(d.app!=='punkteblock')throw 0;
     const a=localArch();let n=0;for(const g of Object.values(d.games||{})){if(!a[g.id]||a[g.id].savedAt<g.savedAt){a[g.id]=g;n++}}setLocal(a);
-    let m=0;for(const p of Object.values(d.profiles||{})){if(!PR[p.id]||(PR[p.id].savedAt||0)<(p.savedAt||0)){PR[p.id]=p;m++}}setLocalP();
+    let m=0;for(const p of Object.values(d.profiles||{})){if(!PR[p.id]||(PR[p.id].savedAt||0)<(p.savedAt||0)){PR[p.id]=p;m++}}setLocalP();for(const x of Object.values(d.spiele||{})){if(!SP[x.id]||(SP[x.id].savedAt||0)<(x.savedAt||0))SP[x.id]=x}setLocalS();
     $('bakMsg').textContent=`Geladen: ${n} Spiele und ${m} Profile übernommen.`;openArch();
   }catch(err){$('bakMsg').textContent='Diese Datei ist keine gültige Punkteblock-Sicherung.'}
   e.target.value='';
@@ -760,7 +802,7 @@ function boot(d){
   const src=(d&&d.players)?d:stored;
   if(src&&Array.isArray(src.players))S=Object.assign(fresh(),src);
   if(S.phase==='game'&&!S.gameId){S.gameId=newId();S.startedAt=Date.now()}
-  loadPros();loadCustom();
+  migrateSp();loadPros();loadCustom();
   show();
 }
 window.claude?.hot?.snapshot?.(()=>S);
