@@ -29,6 +29,7 @@ button{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
 button:disabled{opacity:.45;cursor:default}
+input:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
 main{max-width:1000px;margin:0 auto;padding:16px}
@@ -123,6 +124,9 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
     <p style="margin:6px 0 0;opacity:.85">Spieler eintragen, Regeln festlegen, losspielen.</p>
   </div></div>
   <main>
+    <div class="win" id="pausedBox" hidden><h2 style="font-size:22px">Spiel läuft weiter</h2>
+      <p style="margin:6px 0 10px">Hier kannst du Timer und Signalton ändern. Spieler und Regeln sind gesperrt, solange das Spiel läuft.</p>
+      <button class="pri" id="backGame" style="width:100%">Zurück zum Spiel</button></div>
     <div class="card">
       <h2 style="font-size:22px">Profile</h2>
       <p class="hint">Ein Profil merkt sich Spieler und Spieleinstellungen, z. B. „Rommé mit Familie“. Antippen lädt es.</p>
@@ -191,11 +195,12 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
     </div>
     <div class="row">
       <button id="newSame">Neues Spiel, gleiche Spieler</button>
-      <button id="toSetup">Spieler und Regeln ändern</button>
+      <button id="toSet">Startseite (Spiel läuft weiter)</button>
+      <button id="toSetup">Neue Spieler oder Regeln</button>
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (6)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (7)</p>
     <div class="ann">
       <strong>Annahmen in dieser ersten Version</strong>, bitte prüfen:
       <ul style="margin:6px 0 0;padding-left:18px">
@@ -236,10 +241,17 @@ let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- Setup ---------- */
+function lockSetup(){
+  const lock=!!S.paused;$('pausedBox').hidden=!lock;
+  const keep=new Set(['sMin','sSec','snd','sndTest','sndFile','backGame','toArch2']);
+  document.querySelectorAll('#setup input,#setup button').forEach(el=>{if(keep.has(el.id)||el.closest('#ownList')||el.closest('#pausedBox'))return;
+    if(lock){if(!el.disabled){el.disabled=true;el.dataset.lk=1}}else if(el.dataset.lk){el.disabled=false;delete el.dataset.lk}});
+  $('start').textContent=lock?'Neues Spiel starten':'Spiel starten';$('start').disabled=false;
+}
 function renderSetup(){
   $('names').innerHTML=S.players.map((n,i)=>`<div><input id="pn${i}" value="${esc(n)}" placeholder="Spieler ${i+1}" maxlength="20" data-i="${i}"><button data-del="${i}" aria-label="Spieler ${i+1} entfernen" ${S.players.length<=2?'disabled':''}>✕</button></div>`).join('');
   $('addP').disabled=S.players.length>=10;
-  renderPros();renderSnd();
+  renderPros();renderSnd();lockSetup();
   $('target').value=S.target;$('sMin').value=S.tMin;$('sSec').value=S.tSec;
   for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.dir);
   for(const b of $('ruleSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.rule);
@@ -257,13 +269,16 @@ $('sSec').oninput=e=>{S.tSec=clamp(e.target.value,59);save()};
 const selAll=e=>{const t=e.target;setTimeout(()=>{try{t.select()}catch(x){}},0)};
 for(const id of ['sMin','sSec','gMin','gSec'])document.getElementById(id).addEventListener('focus',selAll);
 const clamp=(v,m)=>Math.min(m,Math.max(0,parseInt(v)||0));
+$('toSet').onclick=()=>{S.phase='setup';S.paused=true;save();show()};
+$('backGame').onclick=()=>{S.phase='game';S.paused=false;save();show()};
 $('start').onclick=()=>{
+  if(S.paused){ask('Ein neues Spiel starten? Das laufende Spiel bleibt im Spielarchiv.','Neues Spiel',()=>{S.paused=false;lockSetup();$('start').click()});return}
   const names=S.players.map((n,i)=>n.trim()||`Spieler ${i+1}`);
   if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){$('setupErr').textContent='Bitte jedem Spieler einen eigenen Namen geben.';return}
   if(!(S.target>0)){$('setupErr').textContent='Bitte einen Zielpunktestand größer 0 eingeben.';return}
   if(S.tMin*60+S.tSec<1){S.tSec=30}
   $('setupErr').textContent='';
-  S.players=names;S.phase='game';S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();show();
+  S.players=names;S.paused=false;S.phase='game';S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();show();
 };
 
 /* ---------- Spielstand ---------- */
@@ -343,7 +358,7 @@ $('tbl').addEventListener('click',e=>{
   if(e.target.closest('#moreRow')){showAll=!showAll;renderGame()}
 });
 $('newSame').onclick=()=>ask('Neues Spiel mit denselben Spielern und Regeln starten? Das aktuelle Spiel bleibt im Spielarchiv.','Neues Spiel',()=>{S.rounds=[];S.draft=[];S.gameId=newId();S.startedAt=Date.now();save();stopT();renderGame()});
-$('toSetup').onclick=()=>ask('Zurück zu Spielern und Regeln? Das aktuelle Spiel bleibt im Spielarchiv.','Zurück',()=>{S.phase='setup';S.rounds=[];S.draft=[];save();stopT();show()});
+$('toSetup').onclick=()=>ask('Zurück zu Spielern und Regeln? Das aktuelle Spiel bleibt im Spielarchiv.','Zurück',()=>{S.phase='setup';S.paused=false;S.rounds=[];S.draft=[];save();stopT();show()});
 
 /* ---------- Dialoge ---------- */
 const ov=$('ov'),ovb=$('ovBody');
