@@ -367,14 +367,7 @@ function renderGame(){
 $('tbl').addEventListener('input',e=>{const i=e.target.dataset.e;if(i!=null){e.target.value=e.target.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');S.draft[+i]=e.target.value;save()}});
 $('tbl').addEventListener('keydown',e=>{const i=e.target.dataset.e;if(i!=null&&e.key==='Enter'){e.preventDefault();const nx=$('e'+(+i+1));nx?nx.focus():$('addRound').click()}});
 const mark=i=>document.querySelectorAll('thead th').forEach((th,k)=>th.classList.toggle('f',k-1===i));
-$('tbl').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null){mark(+i);selAll(e);keepVisible()}});
-// Eingabezeile und Summe über der Tastatur halten
-function keepVisible(){clearTimeout(keepVisible.t);keepVisible.t=setTimeout(()=>{
-  const sum=document.querySelector('#tbl tr.sum'),row=document.querySelector('#tbl tr.inrow');if(!sum||!row)return;
-  const vv=window.visualViewport,h=vv?vv.height:innerHeight,top=($('timer').closest('.top')||{}).getBoundingClientRect?.().bottom||0;
-  const want=sum.getBoundingClientRect().bottom-(h-8);const room=row.getBoundingClientRect().top-top-8;
-  const d=Math.min(want,room);if(d>0)window.scrollBy({top:d,behavior:'smooth'})},350)}
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.e!=null)keepVisible()});
+$('tbl').addEventListener('focusin',e=>{const i=e.target.dataset.e;if(i!=null){mark(+i);selAll(e)}});
 $('gHelp').onclick=()=>{const h=$('gHint');h.hidden=!h.hidden;$('gHelp').setAttribute('aria-expanded',String(!h.hidden))};
 $('tbl').addEventListener('focusout',()=>mark(-1));
 let showAll=false;
