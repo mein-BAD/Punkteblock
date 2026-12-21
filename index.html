@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f5a41">
+<meta name="theme-color" content="#1d4f91">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---felt:light-dark(#0f5a41,#0b3a2b);--felt2:light-dark(#0b4733,#082b20);
---bg:light-dark(#eef3ef,#07221a);--card:light-dark(#ffffff,#0f3326);--ink:light-dark(#10231b,#e8f2ec);
---mute:light-dark(#5b6d64,#9fb8ab);--line:light-dark(#d5e0d9,#1e4a3a);--red:#e2333f;--gold:#f2c14e}
+--felt:light-dark(#1d4f91,#12305c);--felt2:light-dark(#163e73,#0c2547);
+--bg:light-dark(#dce8f7,#0a1628);--card:light-dark(#f4f8fe,#12233d);--ink:light-dark(#0f1c2e,#e6eef9);
+--mute:light-dark(#56657a,#9fb1c9);--line:light-dark(#c3d4ea,#22385a);--inp:light-dark(#ffffff,#0a1628);--green:#7fd68a;--red:#e2333f;--gold:#f2c14e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -27,11 +27,13 @@ h1,h2,.big{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.go{background:var(--green);border-color:var(--green);color:#0f2a14;font-weight:700}
 button.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 input:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-input{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+input{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--inp);padding:0 12px;width:100%}
 main{max-width:1000px;margin:0 auto;padding:16px}
 .top{background:var(--felt);color:#fff;padding-top:env(safe-area-inset-top)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -70,7 +72,7 @@ thead th{font-weight:600}
 thead th button{min-height:40px;width:100%;padding:0 10px;border-radius:10px}
 thead th button.on{background:var(--gold);border-color:var(--gold);color:#10231b}
 td.c{cursor:pointer}
-td.c:hover{background:light-dark(#f2f7f3,#14402f)}
+td.c:hover{background:light-dark(#e6effa,#1a3050)}
 tfoot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var(--ink)}
 tfoot td:first-child{font-size:14px;color:var(--ink)}
 .neg{color:var(--red)}
@@ -204,7 +206,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
     <div class="card" style="padding:8px 8px 0">
       <div class="row" style="padding:6px 8px"><strong id="ruleLine"></strong><span class="sp"></span><span class="hint" style="margin:0">Name antippen: Timer · Zahl antippen: korrigieren · leeres Feld = 0</span></div>
       <div class="scroll"><table id="tbl"></table></div>
-      <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo">Letzte Runde löschen</button><button class="pri" id="addRound">Runde eintragen</button></div>
+      <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo" class="red">Letzte Runde löschen</button><button class="go" id="addRound">Runde eintragen</button></div>
     </div>
     <button id="newSame" style="width:100%;justify-content:center;text-align:center;margin-bottom:10px">Neues Spiel</button>
     <div class="row">
@@ -212,7 +214,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (13)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 21.12.2026 (14)</p>
   </main>
 </div>
 
