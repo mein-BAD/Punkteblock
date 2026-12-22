@@ -264,7 +264,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 22.12.2026 (34)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 22.12.2026 (35)</p>
   </main>
 </div>
 
@@ -822,19 +822,23 @@ $('archList').addEventListener('click',e=>{
 });
 const standalone=!window.claude;
 if(standalone)$('bak').hidden=false;
-$('exp').onclick=()=>{
-  const data={app:'punkteblock',version:1,exportedAt:new Date().toISOString(),games:localArch(),profiles:PR,spiele:SP};
-  const b=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');
-  const d=new Date();a.download=`punkteblock-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
-  a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-  $('bakMsg').textContent='Sicherung erstellt. Du findest sie in deinen Downloads.';
+$('exp').onclick=async()=>{
+  const data={app:'punkteblock',version:2,exportedAt:new Date().toISOString(),games:localArch(),profiles:PR,spiele:SP,state:S};
+  const d=new Date(),name=`punkteblock-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const txt=JSON.stringify(data),b=new Blob([txt],{type:'application/json'});
+  const cnt=`${Object.keys(data.games).length} Spiele im Archiv, ${Object.keys(PR).length} Profile, ${Object.keys(SP).length} gespeicherte Spiele${S.phase==='game'?', laufendes Spiel':''}`;
+  // Handy: direkt das Teilen-Menü öffnen (dort "In Dateien sichern"), sonst normaler Download
+  if(PAD&&navigator.canShare){try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Punkteblock-Sicherung'});$('bakMsg').textContent=`Sicherung erstellt (${cnt}).`;return}}catch(e){if(e&&e.name==='AbortError'){$('bakMsg').textContent='Abgebrochen, keine Sicherung gespeichert.';return}}}
+  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  $('bakMsg').textContent=`Sicherung erstellt (${cnt}). Du findest sie in deinen Downloads.`;
 };
 $('imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(d.app!=='punkteblock')throw 0;
     const a=localArch();let n=0;for(const g of Object.values(d.games||{})){if(!a[g.id]||a[g.id].savedAt<g.savedAt){a[g.id]=g;n++}}setLocal(a);
-    let m=0;for(const p of Object.values(d.profiles||{})){if(!PR[p.id]||(PR[p.id].savedAt||0)<(p.savedAt||0)){PR[p.id]=p;m++}}setLocalP();for(const x of Object.values(d.spiele||{})){if(!SP[x.id]||(SP[x.id].savedAt||0)<(x.savedAt||0))SP[x.id]=x}setLocalS();
-    $('bakMsg').textContent=`Geladen: ${n} Spiele und ${m} Profile übernommen.`;openArch();
+    let m=0;for(const p of Object.values(d.profiles||{})){if(!PR[p.id]||(PR[p.id].savedAt||0)<(p.savedAt||0)){PR[p.id]=p;m++}}setLocalP();let k=0;for(const x of Object.values(d.spiele||{})){if(!SP[x.id]||(SP[x.id].savedAt||0)<(x.savedAt||0)){SP[x.id]=x;k++}}setLocalS();
+    let st='';if(d.state&&Array.isArray(d.state.players)&&d.state.phase==='game'&&!(S.phase==='game'&&(S.rounds||[]).length)){S=normPen(Object.assign(fresh(),d.state));S.paused=false;save();st=', laufendes Spiel wiederhergestellt'}
+    $('bakMsg').textContent=`Geladen: ${n} Spiele im Archiv, ${m} Profile und ${k} gespeicherte Spiele übernommen${st}.`;openArch();
   }catch(err){$('bakMsg').textContent='Diese Datei ist keine gültige Punkteblock-Sicherung.'}
   e.target.value='';
 };
