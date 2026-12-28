@@ -85,6 +85,7 @@ body.padopen .ov{align-items:flex-start;padding-top:max(24px,env(safe-area-inset
 .tctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #bigStop{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(10,22,40,.55)}
 #bigStop[hidden]{display:none}
+#bsName{background:var(--green);color:#0b2a12;border-radius:16px;padding:10px 14px;text-align:center;font-size:26px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 #bsStop{flex:1;min-height:120px;background:transparent;border:0;padding:0;box-shadow:none}#bsStop svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}#bsStop:active svg{transform:scale(.96)}
 .bsRow{display:flex;gap:10px}.bsRow button{flex:1;min-height:68px;font-size:21px;font-weight:700}
 /* table */
@@ -249,7 +250,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button class="ghost" id="tStop" disabled>Stopp</button>
     </div>
   </div></div>
-  <div id="bigStop" hidden><button id="bsStop" aria-label="Stopp"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#fff"/><polygon points="31.36,5.00 68.64,5.00 95.00,31.36 95.00,68.64 68.64,95.00 31.36,95.00 5.00,68.64 5.00,31.36" fill="#c8102e"/><polygon points="32.60,8.00 67.40,8.00 92.00,32.60 92.00,67.40 67.40,92.00 32.60,92.00 8.00,67.40 8.00,32.60" fill="none" stroke="#fff" stroke-width="1.2"/><text x="50" y="59" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" letter-spacing="1" fill="#fff">STOPP</text></svg></button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
+  <div id="bigStop" hidden><div id="bsName" aria-live="polite"></div><button id="bsStop" aria-label="Stopp"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#fff"/><polygon points="31.36,5.00 68.64,5.00 95.00,31.36 95.00,68.64 68.64,95.00 31.36,95.00 5.00,68.64 5.00,31.36" fill="#c8102e"/><polygon points="32.60,8.00 67.40,8.00 92.00,32.60 92.00,67.40 67.40,92.00 32.60,92.00 8.00,67.40 8.00,32.60" fill="none" stroke="#fff" stroke-width="1.2"/><text x="50" y="59" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" letter-spacing="1" fill="#fff">STOPP</text></svg></button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
   <main>
     <div id="winBox"></div>
     <div class="card" style="padding:8px 8px 0">
@@ -264,7 +265,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 28.12.2026 (38)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 28.12.2026 (39)</p>
   </main>
 </div>
 
@@ -645,7 +646,7 @@ function pip(f,d){try{if(!ac)return;const t=ac.currentTime+.01,o=ac.createOscill
 function renderBig(){ // großer Stopp-Knopf über der Tabelle, nur am Handy, solange ein Zug läuft
   const idle=T.p==null,show=PAD&&!idle&&!$('game').hidden&&$('arch').hidden;$('bigStop').hidden=!show;if(!show)return;
   $('bigStop').style.top=Math.max(0,$('timer').closest('.top').getBoundingClientRect().bottom)+'px';
-  $('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
+  $('bsName').textContent=`${S.players[T.p]||''} ist dran${T.run||T.alarm?'':' (Pause)'}`;$('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
 function renderTimer(light){
   const idle=T.p==null;renderBig();
   const ovr=!idle&&T.alarm;$('tbig').textContent=idle?fmt(dur()):ovr?'+'+fmt(Math.max(0,Date.now()-T.end-999)):fmt(T.left);$('tbig').classList.toggle('over',ovr);
