@@ -85,8 +85,8 @@ body.padopen .ov{align-items:flex-start;padding-top:max(24px,env(safe-area-inset
 .tctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #bigStop{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(10,22,40,.55)}
 #bigStop[hidden]{display:none}
-#bsName{background:var(--green);color:#0b2a12;border-radius:16px;padding:10px 14px;text-align:center;font-size:26px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
-#bsStop{flex:1;min-height:120px;background:transparent;border:0;padding:0;box-shadow:none}#bsStop svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}#bsStop:active svg{transform:scale(.96)}
+#bsName{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;flex:none}#bsName button{min-height:52px;padding:0 4px;font-size:clamp(14px,4.2vw,18px);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:14px}#bsName.many{grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}#bsName.many button{min-height:40px;font-size:15px;border-radius:10px}#bsName button.on{background:var(--green);border-color:#3fae4f;color:#0b2a12;box-shadow:0 0 0 3px rgba(63,174,79,.45)}
+#bsStop{flex:1;min-height:70px;background:transparent;border:0;padding:0;box-shadow:none}#bsStop svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}#bsStop:active svg{transform:scale(.96)}
 .bsRow{display:flex;gap:10px}.bsRow button{flex:1;min-height:68px;font-size:21px;font-weight:700}
 /* table */
 .scroll{overflow-x:auto}
@@ -265,7 +265,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 28.12.2026 (39)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 28.12.2026 (40)</p>
   </main>
 </div>
 
@@ -646,7 +646,7 @@ function pip(f,d){try{if(!ac)return;const t=ac.currentTime+.01,o=ac.createOscill
 function renderBig(){ // großer Stopp-Knopf über der Tabelle, nur am Handy, solange ein Zug läuft
   const idle=T.p==null,show=PAD&&!idle&&!$('game').hidden&&$('arch').hidden;$('bigStop').hidden=!show;if(!show)return;
   $('bigStop').style.top=Math.max(0,$('timer').closest('.top').getBoundingClientRect().bottom)+'px';
-  $('bsName').textContent=`${S.players[T.p]||''} ist dran${T.run||T.alarm?'':' (Pause)'}`;$('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
+  const nh=S.players.map((n,i)=>`<button data-bp="${i}" class="${i===T.p?'on':''}">${esc(n)}${i===T.p&&!T.run&&!T.alarm?' ⏸':''}</button>`).join('');$('bsName').classList.toggle('many',S.players.length>6);$('bsName').style.gridTemplateColumns=`repeat(${Math.min(S.players.length,4)},minmax(0,1fr))`;if($('bsName').dataset.h!==nh){$('bsName').innerHTML=nh;$('bsName').dataset.h=nh}$('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
 function renderTimer(light){
   const idle=T.p==null;renderBig();
   const ovr=!idle&&T.alarm;$('tbig').textContent=idle?fmt(dur()):ovr?'+'+fmt(Math.max(0,Date.now()-T.end-999)):fmt(T.left);$('tbig').classList.toggle('over',ovr);
@@ -663,7 +663,7 @@ $('tRestart').onclick=()=>{if(T.p!=null)startT(T.p)};
 $('tStop').onclick=stopT;
 $('bsStop').onclick=()=>$('tStop').click();
 if(PAD){$('tStop').style.display='none';$('tStop').closest('.tctl').style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}
-$('bsPause').onclick=()=>$('tPause').click();$('bsNext').onclick=()=>$('tNext').click();
+$('bsPause').onclick=()=>$('tPause').click();$('bsName').onclick=e=>{const b=e.target.closest('[data-bp]');if(b)tapPlayer(+b.dataset.bp)};$('bsNext').onclick=()=>$('tNext').click();
 addEventListener('scroll',()=>{if(!$('bigStop').hidden)renderBig()},{passive:true});
 $('timer').addEventListener('click',e=>{if(T.alarm&&!e.target.closest('input,button'))stopT()});
 $('tNext').onclick=()=>startT(T.p==null?0:(T.p+1)%S.players.length);
