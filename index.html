@@ -253,7 +253,6 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   </div></div>
   <div id="bigStop" hidden><div id="bsName" aria-live="polite"></div><button id="bsStop" aria-label="Stopp"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#fff"/><polygon points="31.36,5.00 68.64,5.00 95.00,31.36 95.00,68.64 68.64,95.00 31.36,95.00 5.00,68.64 5.00,31.36" fill="#c8102e"/><polygon points="32.60,8.00 67.40,8.00 92.00,32.60 92.00,67.40 67.40,92.00 32.60,92.00 8.00,67.40 8.00,32.60" fill="none" stroke="#fff" stroke-width="1.2"/><text x="50" y="59" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" letter-spacing="1" fill="#fff">STOPP</text></svg></button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
   <main>
-    <div id="winBox"></div>
     <div class="card" style="padding:8px 8px 0">
       <div class="row" style="padding:6px 8px;flex-wrap:nowrap;align-items:flex-start"><strong id="ruleLine" style="flex:1"></strong><button class="qm" id="gHelp" aria-label="Hinweise zur Bedienung" aria-expanded="false">?</button></div>
       <p class="hint" id="gHint" hidden style="margin:0 8px 6px">Name antippen: Timer starten. Zahl in der Tabelle antippen: korrigieren. Leeres Feld zählt als 0. Mit den Pfeilen über der Tastatur springst du zum nächsten Feld.</p>
@@ -261,12 +260,13 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo" class="red">Letzte Runde löschen</button><button class="go" id="addRound">Runde eintragen</button></div>
     </div>
     <button id="newSame" style="width:100%;justify-content:center;text-align:center;margin-bottom:10px">Neues Spiel</button>
+    <div id="winBox"></div>
     <div class="row">
       <button id="toSetup">Neue Spieler oder Regeln</button>
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 29.12.2026 (42)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 29.12.2026 (43)</p>
   </main>
 </div>
 
@@ -361,6 +361,16 @@ const fmtOv=ms=>{const s=Math.floor(ms/1000);return s>0?'+'+Math.floor(s/60)+':'
 const disp=s=>S.dir==='up'?s:S.target-s;
 const reached=v=>S.dir==='up'?v>=S.target:v<=0;
 const over=v=>S.dir==='up'?v-S.target:-v;
+function winsHtml(res){ // Siege aller beendeten Spiele mit denselben Spielern im selben Spiel, das aktuelle eingeschlossen
+  const key=pl=>pl.map(n=>n.trim().toLowerCase()).sort().join('|'),me=key(S.players),sp=(S.spielName||'').toLowerCase();
+  const W=new Map(S.players.map(n=>[n.trim().toLowerCase(),{n,w:0}]));let games=0;
+  const add=(g,winners)=>{games++;winners.forEach(i=>{const o=W.get(g.players[i].trim().toLowerCase());if(o)o.w++})};
+  for(const g of Object.values(localArch())){if(g.id===S.gameId||!g.players||key(g.players)!==me||(g.spielName||'').toLowerCase()!==sp)continue;const e=evalG(g);if(e)add(g,e.winners)}
+  let cw=res.first;if(S.rule==='lose'){const d=res.d,dist=v=>S.dir==='up'?S.target-v:v,o=d.map((v,i)=>i).filter(i=>!res.first.includes(i));const mx=Math.max(...o.map(i=>dist(d[i])));cw=o.filter(i=>dist(d[i])===mx)}
+  add({players:S.players},cw);
+  const L=[...W.values()].sort((a,b)=>b.w-a.w),top=L[0].w;
+  return `<div class="card" style="margin:0 0 10px"><h2 style="margin:0 0 4px">Siege insgesamt</h2><p class="hint" style="margin:0 0 10px">${games} ${games===1?'Spiel':'Spiele'}${S.spielName?' '+esc(S.spielName):''} mit diesen Spielern</p>
+    <div style="display:grid;gap:6px">${L.map(o=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:${o.w===top&&top>0?'var(--green)':'var(--inp)'};font-size:18px;font-weight:${o.w===top&&top>0?800:600}"><span>${o.w===top&&top>0?'🏆 ':''}${esc(o.n)}</span><span>${o.w} ${o.w===1?'Sieg':'Siege'}</span></div>`).join('')}</div></div>`}
 function evalG(g){
   const sm=r=>g.players.map((_,p)=>g.rounds.slice(0,r).reduce((a,x)=>a+(x[p]||0),0)).map(s=>g.dir==='up'?s:g.target-s);
   const rch=v=>g.dir==='up'?v>=g.target:v<=0,ov=v=>g.dir==='up'?v-g.target:-v,dist=v=>g.dir==='up'?g.target-v:v;
@@ -405,7 +415,7 @@ function renderGame(){
   const inp=res?'':`<tr class="inrow"><td>${S.rounds.length+1}</td>${S.players.map((n,i)=>`<td><input id="e${i}" data-e="${i}" type="text" inputmode="${PAD?'none':'numeric'}" pattern="-?[0-9]*" autocomplete="off" aria-label="Punkte ${esc(n)} Runde ${S.rounds.length+1}" value="${esc(S.draft[i]??'')}" placeholder="0" enterkeyhint="${i===S.players.length-1?'done':'next'}"></td>`).join('')}</tr>`;
   const penRow=S.pen&&S.players.some((_,i)=>penRaw(i))?`<tr class="pen"><td title="Zeitstrafe (Time)">T</td>${S.players.map((_,i)=>{const v=penRaw(i);return`<td class="${v?'neg':''}">${v>0?'+'+v:v}</td>`}).join('')}</tr>`:'';
   $('tbl').innerHTML=head+`<tbody>${penRow}${more}${rows}${inp}${sum}</tbody>`;
-  $('winBox').innerHTML='';
+  $('winBox').innerHTML=res?winsHtml(res):'';
   archiveSoon(res);
   // entry
   $('entryCard').hidden=!!res;
