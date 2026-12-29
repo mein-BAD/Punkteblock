@@ -38,6 +38,12 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .top{background:var(--felt);color:#fff;padding-top:env(safe-area-inset-top)}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .top .in{max-width:1000px;margin:0 auto;padding:16px}
+.ghead{display:flex;align-items:center;gap:8px}.gtxt{flex:1;min-width:0}
+.gt{font-size:20px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs{font-size:14px;opacity:.9;line-height:1.3;margin-top:2px}.gs b{color:#ffd86b}
+.gtime{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 4px}.gtime:empty{display:none}.gtime.over{color:#ff8a92}
+.tcard{background:var(--felt);color:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
+body.entering #entryCard{display:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
@@ -146,7 +152,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 @media(max-width:600px){th,td{padding:8px 3px}th:first-child,td:first-child{font-size:12px}thead th button{padding:0 4px;font-size:15px;min-height:52px}tfoot td{font-size:18px}.goal{font-size:11px;white-space:normal;line-height:1.25}.tctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.tctl button{padding:0 4px;font-size:14px;min-height:40px}
 #game .top{position:sticky;top:0;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.25)}#game .top .in{padding:10px 12px}
 .big{font-size:44px}.tname{font-size:13px}.bar{height:5px;margin-top:4px}.tset input{width:52px;min-height:40px;padding:0 6px}
-#ruleLine{font-size:14px}}
+}
 .qm{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-weight:700;flex:none}
 </style>
 </head>
@@ -234,14 +240,27 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
   <button data-k="l" class="nav" aria-label="Vorheriges Feld"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="r" class="nav" aria-label="Nächstes Feld"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button data-k="ok" class="go">OK</button>
 </div>
 <div id="game" hidden>
-  <div class="top"><div class="in">
+  <div class="top"><div class="in"><div class="ghead">
+    <div class="gtxt"><div id="gTitle" class="gt"></div><div id="gSub" class="gs"></div></div>
+    <span id="gTime" class="gtime" aria-live="off"></span>
+    <button class="ghost ico" id="gHelp" aria-label="Hinweise zur Bedienung" aria-expanded="false" style="font-size:20px;font-weight:800">?</button>
+    <button class="ghost ico" id="toSet" aria-label="Startseite, Spiel läuft weiter" title="Startseite (Spiel läuft weiter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div></div></div>
+  <div id="bigStop" hidden><div id="bsName" aria-live="polite"></div><button id="bsStop" aria-label="Stopp"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#fff"/><polygon points="31.36,5.00 68.64,5.00 95.00,31.36 95.00,68.64 68.64,95.00 31.36,95.00 5.00,68.64 5.00,31.36" fill="#c8102e"/><polygon points="32.60,8.00 67.40,8.00 92.00,32.60 92.00,67.40 67.40,92.00 32.60,92.00 8.00,67.40 8.00,32.60" fill="none" stroke="#fff" stroke-width="1.2"/><text x="50" y="59" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" letter-spacing="1" fill="#fff">STOPP</text></svg></button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
+  <main>
+    <div class="card" style="padding:8px 8px 0">
+      <p class="hint" id="gHint" hidden style="margin:6px 8px 6px">Name antippen: Timer starten. Zahl in der Tabelle antippen: korrigieren. Leeres Feld zählt als 0. Mit den Pfeilen über der Tastatur springst du zum nächsten Feld.</p>
+      <div class="scroll"><table id="tbl"></table></div>
+      <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo" class="red">Letzte Runde löschen</button><button class="go" id="addRound">Runde eintragen</button></div>
+    </div>
+    <div class="tcard">
     <div class="timer" id="timer">
       <div>
-        <div class="tname" id="tname">Timer: Namen in der Tabelle antippen</div>
+        <div class="tname" id="tname">Namen antippen startet die Uhr</div>
         <div class="big" id="tbig">1:00</div>
         <div class="bar"><i id="tbar"></i></div>
       </div>
-      <div class="tside"><button class="ghost ico" id="toSet" aria-label="Startseite, Spiel läuft weiter" title="Startseite (Spiel läuft weiter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="tside">
       <div class="tset" title="Zeit pro Zug"><input id="gMin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="next" autocomplete="off" aria-label="Minuten">:<input id="gSec" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done" autocomplete="off" aria-label="Sekunden"><button class="ghost" id="tSnd" aria-label="Signalton wählen" title="Signalton wählen" style="width:44px;padding:0;margin-left:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div></div>
     </div>
     <div class="tctl">
@@ -250,14 +269,6 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button class="ghost" id="tNext">Nächster</button>
       <button class="ghost" id="tStop" disabled>Stopp</button>
     </div>
-  </div></div>
-  <div id="bigStop" hidden><div id="bsName" aria-live="polite"></div><button id="bsStop" aria-label="Stopp"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#fff"/><polygon points="31.36,5.00 68.64,5.00 95.00,31.36 95.00,68.64 68.64,95.00 31.36,95.00 5.00,68.64 5.00,31.36" fill="#c8102e"/><polygon points="32.60,8.00 67.40,8.00 92.00,32.60 92.00,67.40 67.40,92.00 32.60,92.00 8.00,67.40 8.00,32.60" fill="none" stroke="#fff" stroke-width="1.2"/><text x="50" y="59" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" letter-spacing="1" fill="#fff">STOPP</text></svg></button><div class="bsRow"><button id="bsPause">Pause</button><button id="bsNext">Nächster</button></div></div>
-  <main>
-    <div class="card" style="padding:8px 8px 0">
-      <div class="row" style="padding:6px 8px;flex-wrap:nowrap;align-items:flex-start"><strong id="ruleLine" style="flex:1"></strong><button class="qm" id="gHelp" aria-label="Hinweise zur Bedienung" aria-expanded="false">?</button></div>
-      <p class="hint" id="gHint" hidden style="margin:0 8px 6px">Name antippen: Timer starten. Zahl in der Tabelle antippen: korrigieren. Leeres Feld zählt als 0. Mit den Pfeilen über der Tastatur springst du zum nächsten Feld.</p>
-      <div class="scroll"><table id="tbl"></table></div>
-      <div id="entryCard" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 8px 14px"><button id="undo" class="red">Letzte Runde löschen</button><button class="go" id="addRound">Runde eintragen</button></div>
     </div>
     <button id="newSame" style="width:100%;justify-content:center;text-align:center;margin-bottom:10px">Neues Spiel</button>
     <div id="winBox"></div>
@@ -266,7 +277,7 @@ th.f button{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
       <button id="toArch">Spielarchiv</button>
       <span class="hint" id="savedHint" style="margin:0"></span>
     </div>
-    <p class="hint" style="text-align:center">Punkteblock · Version 29.12.2026 (43)</p>
+    <p class="hint" style="text-align:center">Punkteblock · Version 29.12.2026 (44)</p>
   </main>
 </div>
 
@@ -361,13 +372,20 @@ const fmtOv=ms=>{const s=Math.floor(ms/1000);return s>0?'+'+Math.floor(s/60)+':'
 const disp=s=>S.dir==='up'?s:S.target-s;
 const reached=v=>S.dir==='up'?v>=S.target:v<=0;
 const over=v=>S.dir==='up'?v-S.target:-v;
+function curWinners(res){let cw=res.first;if(S.rule==='lose'){const d=res.d,dist=v=>S.dir==='up'?S.target-v:v,o=d.map((v,i)=>i).filter(i=>!res.first.includes(i));const mx=Math.max(...o.map(i=>dist(d[i])));cw=o.filter(i=>dist(d[i])===mx)}return cw}
+function renderHead(res){
+  $('gTitle').textContent=S.spielName||'Punkteblock';
+  const goal=S.dir==='up'?'Ziel: '+S.target+' Punkte':'Ziel: von '+S.target+' auf 0 Punkte';
+  const nm=a=>a.map(i=>esc(S.players[i])).join(' und ');
+  if(!res){$('gSub').innerHTML=goal+' · Erster '+(S.rule==='lose'?'verliert':'gewinnt');return}
+  const w=curWinners(res),many=w.length>1;
+  $('gSub').innerHTML=S.rule==='lose'?`<b>🏁 ${nm(w)} ${many?'gewinnen':'gewinnt'}</b> · ${nm(res.first)} verloren`:`<b>🏁 ${nm(w)} ${many?'haben':'hat'} gewonnen</b>`}
 function winsHtml(res){ // Siege aller beendeten Spiele mit denselben Spielern im selben Spiel, das aktuelle eingeschlossen
   const key=pl=>pl.map(n=>n.trim().toLowerCase()).sort().join('|'),me=key(S.players),sp=(S.spielName||'').toLowerCase();
   const W=new Map(S.players.map(n=>[n.trim().toLowerCase(),{n,w:0}]));let games=0;
   const add=(g,winners)=>{games++;winners.forEach(i=>{const o=W.get(g.players[i].trim().toLowerCase());if(o)o.w++})};
   for(const g of Object.values(localArch())){if(g.id===S.gameId||!g.players||key(g.players)!==me||(g.spielName||'').toLowerCase()!==sp)continue;const e=evalG(g);if(e)add(g,e.winners)}
-  let cw=res.first;if(S.rule==='lose'){const d=res.d,dist=v=>S.dir==='up'?S.target-v:v,o=d.map((v,i)=>i).filter(i=>!res.first.includes(i));const mx=Math.max(...o.map(i=>dist(d[i])));cw=o.filter(i=>dist(d[i])===mx)}
-  add({players:S.players},cw);
+  add({players:S.players},curWinners(res));
   const L=[...W.values()].sort((a,b)=>b.w-a.w),top=L[0].w;
   return `<div class="card" style="margin:0 0 10px"><h2 style="margin:0 0 4px">Siege insgesamt</h2><p class="hint" style="margin:0 0 10px">${games} ${games===1?'Spiel':'Spiele'}${S.spielName?' '+esc(S.spielName):''} mit diesen Spielern</p>
     <div style="display:grid;gap:6px">${L.map(o=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:${o.w===top&&top>0?'var(--green)':'var(--inp)'};font-size:18px;font-weight:${o.w===top&&top>0?800:600}"><span>${o.w===top&&top>0?'🏆 ':''}${esc(o.n)}</span><span>${o.w} ${o.w===1?'Sieg':'Siege'}</span></div>`).join('')}</div></div>`}
@@ -397,7 +415,7 @@ function result(){
 function renderGame(){
   const tot=sums(S.rounds.length).map(disp);
   const res=result();
-  $('ruleLine').innerHTML=`${S.spielName?esc(S.spielName)+' ':''}<small style="font-weight:500;color:var(--mute)">${S.spielName?'· ':''}${S.dir==='up'?'Ziel: '+S.target+' Punkte':'Ziel: von '+S.target+' auf 0 Punkte'}</small>`; // im Spiel nur Spielname und Ziel
+  renderHead(res);
   // leader: closest to goal (win) / farthest (lose)
   const dist=tot.map(v=>S.dir==='up'?S.target-v:v);
   const best=S.rule==='win'?Math.min(...dist):Math.max(...dist);
@@ -433,7 +451,7 @@ function padOpen(){if(!PAD)return;$('pad').hidden=false;document.body.classList.
   const f0=padField();document.body.classList.toggle('entering',!!(f0&&f0.dataset.e!=null));
   setTimeout(()=>{const f=padField();if(!f)return;const padTop=$('pad').getBoundingClientRect().top;
     if(f.dataset.e!=null){ // Punkte eintragen: Namen im Tabellenkopf direkt unter der Kopfleiste halten
-      const align=()=>{const hb=$('timer').closest('.top').getBoundingClientRect().bottom,th=document.querySelector('#tbl thead').getBoundingClientRect().top;window.scrollBy({top:th-hb-6,behavior:'instant'})};
+      const align=()=>{const hb=document.querySelector('#game .top').getBoundingClientRect().bottom,th=document.querySelector('#tbl thead').getBoundingClientRect().top;window.scrollBy({top:th-hb-6,behavior:'instant'})};
       const old=[...document.querySelectorAll('#tbl tbody tr')].filter(tr=>!tr.classList.contains('inrow')&&!tr.classList.contains('pen'));old.forEach(tr=>tr.style.display='');
       align();for(const tr of old){if(f.getBoundingClientRect().bottom<=padTop-8)break;tr.style.display='none';align()} // ältere Runden ausblenden, bis Namen und Eingabe passen
       const r=f.getBoundingClientRect();if(r.bottom>padTop-8)window.scrollBy({top:r.bottom-padTop+16,behavior:'instant'});return}
@@ -643,7 +661,7 @@ $('sndFile').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;
 let wl=null;const keepAwake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
 function startT(p){if(commitOver())renderGame();stopAlarm();unlockAudio();keepAwake();T.p=p;T.end=Date.now()+dur();T.run=true;T.alarm=false;T.dive=false;T.lastPip=null;tick();clearInterval(T.iv);T.iv=setInterval(tick,200);renderTimer()}
 function stopT(){if(commitOver()&&S.phase==='game')renderGame();stopAlarm();clearInterval(T.iv);T.p=null;T.run=false;T.alarm=false;T.dive=false;T.left=0;renderTimer()}
-function tapPlayer(p){
+function tapPlayer(p){if(!$('pad').hidden){document.activeElement&&document.activeElement.blur();padClose()}
   if(T.p===p&&!T.alarm){ // gleicher Spieler: Pause/Weiter
     T.run?pause():resume();return}
   startT(p);
@@ -663,15 +681,16 @@ function pip(f,d){try{if(!ac)return;const t=ac.currentTime+.01,o=ac.createOscill
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function renderBig(){ // großer Stopp-Knopf über der Tabelle, nur am Handy, solange ein Zug läuft
   const idle=T.p==null,show=PAD&&!idle&&!$('game').hidden&&$('arch').hidden;$('bigStop').hidden=!show;if(!show)return;
-  $('bigStop').style.top=Math.max(0,$('timer').closest('.top').getBoundingClientRect().bottom)+'px';
+  $('bigStop').style.top=Math.max(0,document.querySelector('#game .top').getBoundingClientRect().bottom)+'px';
   const nh=S.players.map((n,i)=>`<button data-bp="${i}" class="${i===T.p?'on':''}">${esc(n)}${i===T.p&&!T.run&&!T.alarm?' ⏸':''}</button>`).join('');$('bsName').classList.toggle('many',S.players.length>6);$('bsName').style.gridTemplateColumns=`repeat(${Math.min(S.players.length,4)},minmax(0,1fr))`;if($('bsName').dataset.h!==nh){$('bsName').innerHTML=nh;$('bsName').dataset.h=nh}$('bsPause').textContent=T.run?'Pause':'Weiter';$('bsPause').disabled=T.alarm}
 function renderTimer(light){
   const idle=T.p==null;renderBig();
   const ovr=!idle&&T.alarm;$('tbig').textContent=idle?fmt(dur()):ovr?'+'+fmt(Math.max(0,Date.now()-T.end-999)):fmt(T.left);$('tbig').classList.toggle('over',ovr);
   $('tbar').style.width=idle?'0':ovr?'100%':(100-T.left/dur()*100)+'%';
   $('timer').classList.toggle('alarm',T.alarm);
+  $('gTime').textContent=idle?'':(T.run||T.alarm?'':'⏸ ')+$('tbig').textContent;$('gTime').classList.toggle('over',ovr);
   if(light)return;
-  $('tname').textContent=idle?'Timer: Namen in der Tabelle antippen':T.alarm?`Zeit abgelaufen: ${S.players[T.p]} · antippen für Stopp`:`${S.players[T.p]} ist dran${T.run?'':' (pausiert)'}`;
+  $('tname').textContent=idle?'Namen antippen startet die Uhr':T.alarm?`Zeit abgelaufen: ${S.players[T.p]} · antippen für Stopp`:`${S.players[T.p]} ist dran${T.run?'':' (pausiert)'}`;
   $('tPause').disabled=idle||T.alarm;$('tPause').textContent=T.run||idle?'Pause':'Weiter';
   $('tRestart').disabled=idle;$('tStop').disabled=idle;$('tStop').textContent='Stopp';$('tStop').classList.toggle('pri',T.alarm);
   document.querySelectorAll('thead [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===T.p));
